@@ -316,15 +316,21 @@
         "type": "function",
         "z": "3f1d8f934cc8df30",
         "name": "Uncheck -> Mở khóa nút",
-        "func": "if (msg.payload === false) {\n    return { enabled: true, payload: \"Chờ bấm tưới thủ công\" };\n} else {\n    return { enabled: false, payload: \"Đang chạy Auto (Khóa nút)\" };\n}",
-        "outputs": 1,
+        "func": "if (msg.payload === false) {\n    // Ngõ ra 1: Mở khóa Nút Tưới Nước\n    // Ngõ ra 2: Cập nhật chữ cho Trạng thái Bơm\n    return [\n        { enabled: true },\n        { payload: \"Chờ bấm tưới thủ công\" }\n    ];\n} else {\n    return [\n        { enabled: false },\n        { payload: \"Đang chạy Auto (Khóa nút)\" }\n    ];\n}",
+        "outputs": 2,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
         "x": 490,
         "y": 600,
         "wires": [
             [
                 "d2_btn_pump",
                 "d2_text_status"
-            ]
+            ],
+            []
         ]
     },
     {
@@ -337,10 +343,26 @@
         "order": 2,
         "width": "6",
         "height": "1",
+        "emulateClick": false,
+        "className": "",
+        "icon": "",
+        "iconPosition": "left",
         "payload": "1",
         "payloadType": "num",
-        "x": 700,
-        "y": 600,
+        "topic": "",
+        "topicType": "str",
+        "buttonColor": "",
+        "textColor": "",
+        "iconColor": "",
+        "enableClick": true,
+        "enablePointerdown": false,
+        "pointerdownPayload": "",
+        "pointerdownPayloadType": "str",
+        "enablePointerup": false,
+        "pointerupPayload": "",
+        "pointerupPayloadType": "str",
+        "x": 800,
+        "y": 500,
         "wires": [
             [
                 "d2_trigger_pump"
@@ -359,8 +381,8 @@
         "duration": "5",
         "units": "s",
         "outputs": 1,
-        "x": 890,
-        "y": 600,
+        "x": 990,
+        "y": 500,
         "wires": [
             [
                 "d2_text_status"
@@ -379,7 +401,7 @@
         "label": "Trạng thái máy bơm:",
         "format": "{{msg.payload}}",
         "layout": "row-spread",
-        "x": 1090,
+        "x": 1220,
         "y": 600,
         "wires": []
     },
