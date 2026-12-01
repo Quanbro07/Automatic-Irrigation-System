@@ -75,7 +75,7 @@
 // Node-RED -> ESP32 (Subscribe)
 #define TOPIC_PUMP_AUTO           "irrigation/pump/auto"           // Payload: "true" / "false" [Quân - YCCB 2]
 #define TOPIC_PUMP_MANUAL         "irrigation/pump/manual"         // Payload: "1" (tưới 5s)    [Quân - YCCB 2]
-
+    
 // ============================================================================
 // THAM SỐ HIỆU CHỈNH & THỜI GIAN (có thể chỉnh lại khi đo thực tế)
 // ============================================================================
