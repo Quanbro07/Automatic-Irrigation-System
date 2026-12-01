@@ -6,6 +6,8 @@
 #include "secrets.h"
 #include "src/soil_sensor/soil_sensor.h"
 #include "src/light_sensor/light_sensor.h"
+#include "src/lcd/water_lcd.h"
+#include "src/pump/pump_control.h"
 
 WiFiClient espClient;
 PubSubClient mqttClient(espClient);
@@ -17,16 +19,57 @@ unsigned long lastReconnectAttempt = 0;
 unsigned long lastLcdUpdateTime = 0;
 WaterLevelData latestWaterLevel = {false, -1.0f, 0.0f, 0, true};
 
+// --- YCCB #2: Biến trạng thái điều khiển máy bơm & độ ẩm gần nhất ---
+unsigned long lastPumpUpdateTime = 0;
+int latestSoilMoisture = -1;
+
+void publishPumpStatus() {
+    if (!mqttClient.connected()) return;
+    const char* statusStr = pump_control_status_str();
+    mqttClient.publish(TOPIC_PUMP_STATUS, statusStr, true);
+    Serial.printf("[MQTT] Publish %s = %s\n", TOPIC_PUMP_STATUS, statusStr);
+}
+
 void mqttCallback(char* topic, byte* payload, unsigned int length) {
     String message;
     for (unsigned int i = 0; i < length; i++) {
         message += (char)payload[i];
     }
+    message.trim();
 
     Serial.print("[MQTT] Nhan topic: ");
     Serial.print(topic);
     Serial.print(" | payload: ");
     Serial.println(message);
+
+    // YCCB #2: Nhận lệnh bật/tắt chế độ Auto từ Node-RED
+    if (strcmp(topic, TOPIC_PUMP_AUTO) == 0) {
+        String lower = message;
+        lower.toLowerCase();
+        bool enableAuto = (lower == "true" || lower == "1" || lower == "on");
+        if (pump_control_set_auto(enableAuto)) {
+            publishPumpStatus();
+        }
+        return;
+    }
+
+    // YCCB #2: Nhận lệnh tưới thủ công 5s từ Node-RED
+    if (strcmp(topic, TOPIC_PUMP_MANUAL) == 0) {
+        String lower = message;
+        lower.toLowerCase();
+        if (lower == "1" || lower == "true" || lower == "on") {
+            bool statusChanged = false;
+            PumpTriggerResult res = pump_control_trigger_manual(
+                latestWaterLevel.valid,
+                latestWaterLevel.is_low,
+                &statusChanged
+            );
+            if (statusChanged || res == PumpTriggerResult::BLOCKED_DRY_RUN) {
+                publishPumpStatus();
+            }
+        }
+        return;
+    }
 }
 
 void connectWiFi() {
@@ -68,6 +111,7 @@ bool reconnectMQTT() {
         Serial.println("Thanh cong!");
         mqttClient.subscribe(TOPIC_PUMP_AUTO);
         mqttClient.subscribe(TOPIC_PUMP_MANUAL);
+        publishPumpStatus();
     } else {
         Serial.print("Loi, rc=");
         Serial.println(mqttClient.state());
@@ -80,11 +124,15 @@ void setup() {
     delay(500);
     Serial.println("\n=== HE THONG TUOI CAY THONG MINH (ESP32) ===");
 
+    // Khởi tạo Relay OFF an toàn ngay lúc boot (YCCB #2)
+    pump_control_init();
+
     // Khởi tạo YCNC #1 (HY-SRF05 + LCD 2004 I2C) trước để LCD sáng ngay lúc boot
     water_lcd_init();
     
     initSoilSensor();
     initLightSensor();
+    latestSoilMoisture = readSoilMoisturePercent();
 
     connectWiFi();
     mqttClient.setServer(MQTT_SERVER, MQTT_PORT);
@@ -113,6 +161,17 @@ void loop() {
         lastLcdUpdateTime = now;
         latestWaterLevel = water_level_read();
         water_lcd_render(latestWaterLevel);
+        Serial.println("Đã chạy vào if");
+    }
+
+    // --- YCCB #2: Cập nhật máy trạng thái bơm (Auto / Manual 5s / Chống chạy khô) mỗi 200ms ---
+    if (now - lastPumpUpdateTime >= PUMP_CONTROL_INTERVAL_MS) {
+        lastPumpUpdateTime = now;
+        if (pump_control_update(latestSoilMoisture,
+                                latestWaterLevel.valid,
+                                latestWaterLevel.is_low)) {
+            publishPumpStatus();
+        }
     }
 
     // --- Chu kỳ gửi dữ liệu cảm biến lên MQTT (mỗi 5s) ---
@@ -129,9 +188,12 @@ void loop() {
                           waterPayload,
                           latestWaterLevel.distance_cm,
                           latestWaterLevel.water_height_cm);
+        }
+
         // YCCB 1: Đọc độ ẩm đất và gửi qua MQTT
         int rawSoil = 0;
         int moisturePercent = readSoilMoisturePercent(&rawSoil);
+        latestSoilMoisture = moisturePercent;
 
         Serial.print("[YCCB 1] ADC tho: ");
         Serial.print(rawSoil);
@@ -143,7 +205,7 @@ void loop() {
             char payload[8];
             snprintf(payload, sizeof(payload), "%d", moisturePercent);
             bool ok = mqttClient.publish(TOPIC_SOIL_MOISTURE, payload, true);
-            Serial.println(ok ? "[MQTT] Da gui do am dat." : "[MQTT] Gui that bai!");
+            //Serial.println(ok ? "[MQTT] Da gui do am dat." : "[MQTT] Gui that bai!");
         }
 
         // YCNC 2: Đọc cường độ ánh sáng (0..1000) và gửi qua MQTT
@@ -159,7 +221,7 @@ void loop() {
             char lightPayload[8];
             snprintf(lightPayload, sizeof(lightPayload), "%d", lightIntensity);
             bool okLight = mqttClient.publish(TOPIC_LIGHT_INTENSITY, lightPayload, true);
-            Serial.println(okLight ? "[MQTT] Da gui cuong do anh sang." : "[MQTT] Gui anh sang that bai!");
+            //Serial.println(okLight ? "[MQTT] Da gui cuong do anh sang." : "[MQTT] Gui anh sang that bai!");
         }
     }
 }
