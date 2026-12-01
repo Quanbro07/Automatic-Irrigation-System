@@ -43,6 +43,24 @@
 #define LCD_REFRESH_INTERVAL_MS   500
 
 // ============================================================================
+// CẤU HÌNH YCCB #2: ĐIỀU KHIỂN MÁY BƠM RELAY 5V (Trần Ngọc Quân)
+// ============================================================================
+// Module Relay 5V có Opto kích mức CAO (HIGH = bật bơm, LOW = tắt bơm).
+// Nếu đổi sang module kích mức thấp, chỉ cần đảo 2 hằng số này.
+#define RELAY_ACTIVE_LEVEL        HIGH
+#define RELAY_INACTIVE_LEVEL      LOW
+
+// Ngưỡng độ ẩm đất (%) cho chế độ Auto (có trễ hysteresis chống bật/tắt liên tục)
+// - Dưới SOIL_AUTO_START_PCT : tự động bật bơm
+// - Từ SOIL_AUTO_STOP_PCT trở lên : tự động tắt bơm
+#define SOIL_AUTO_START_PCT       30
+#define SOIL_AUTO_STOP_PCT        50
+
+// Lọc nhiễu ADC độ ẩm đất & chu kỳ cập nhật logic bơm (ms)
+#define SOIL_ADC_SAMPLES          5
+#define PUMP_CONTROL_INTERVAL_MS  200
+
+// ============================================================================
 // CẤU HÌNH MQTT CHUNG (ESP32 <-> Node-RED)
 // Lưu ý: Wi-Fi SSID/Password và MQTT user/pass đặt riêng trong file secrets.h
 // ============================================================================
@@ -57,14 +75,3 @@
 // Node-RED -> ESP32 (Subscribe)
 #define TOPIC_PUMP_AUTO           "irrigation/pump/auto"           // Payload: "true" / "false" [Quân - YCCB 2]
 #define TOPIC_PUMP_MANUAL         "irrigation/pump/manual"         // Payload: "1" (tưới 5s)    [Quân - YCCB 2]
-
-// ============================================================================
-// THAM SỐ HIỆU CHỈNH & THỜI GIAN (có thể chỉnh lại khi đo thực tế)
-// ============================================================================
-#define SOIL_DRY_ADC              4095  // Giá trị ADC khi đất khô hoàn toàn (hiệu chỉnh thực tế)
-#define SOIL_WET_ADC              1500  // Giá trị ADC khi đất ướt hoàn toàn (hiệu chỉnh thực tế)
-
-#define SENSOR_PUBLISH_INTERVAL_MS 5000 // Chu kỳ gửi dữ liệu cảm biến lên MQTT (ms)
-#define PUMP_MANUAL_DURATION_MS    5000 // Thời gian tưới thủ công mỗi lần bấm (5 giây)
-
-#endif // CONFIG_H
