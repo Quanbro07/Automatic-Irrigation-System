@@ -196,8 +196,8 @@
         "rap": true,
         "rh": 0,
         "inputs": 0,
-        "x": 150,
-        "y": 420,
+        "x": 180,
+        "y": 320,
         "wires": [
             [
                 "func_parse_moisture"
@@ -216,8 +216,8 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 360,
-        "y": 420,
+        "x": 480,
+        "y": 320,
         "wires": [
             [
                 "d2_gauge_moisture"
@@ -241,8 +241,8 @@
         "topic": "",
         "payload": "65",
         "payloadType": "num",
-        "x": 280,
-        "y": 460,
+        "x": 520,
+        "y": 400,
         "wires": [
             [
                 "d2_gauge_moisture"
@@ -263,7 +263,7 @@
         "rh": 0,
         "inputs": 0,
         "x": 150,
-        "y": 500,
+        "y": 480,
         "wires": [
             [
                 "func_parse_light"
@@ -282,8 +282,8 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 360,
-        "y": 500,
+        "x": 520,
+        "y": 480,
         "wires": [
             [
                 "d2_text_light"
@@ -307,8 +307,8 @@
         "topic": "",
         "payload": "850",
         "payloadType": "str",
-        "x": 290,
-        "y": 540,
+        "x": 480,
+        "y": 560,
         "wires": [
             [
                 "d2_text_light"
@@ -319,39 +319,26 @@
         "id": "d2_func_toggle",
         "type": "function",
         "z": "3f1d8f934cc8df30",
-        "name": "Uncheck -> Mở khóa nút",
-        "func": "if (msg.payload === false) {\n    // Ngõ ra 1: Mở khóa Nút Tưới Nước\n    // Ngõ ra 2: Cập nhật chữ cho Trạng thái Bơm\n    return [\n        { enabled: true },\n        { payload: \"Chờ bấm tưới thủ công\" }\n    ];\n} else {\n    return [\n        { enabled: false },\n        { payload: \"Đang chạy Auto (Khóa nút)\" }\n    ];\n}",
-        "outputs": 2,
+        "name": "Xử lý Auto -> Khóa nút, MQTT & Lưu Firebase",
+        "func": "const FIREBASE_DB_URL = \"https://automatic-irrigation-sys-863af-default-rtdb.asia-southeast1.firebasedatabase.app\";\nconst FIREBASE_AUTH = \"\";\n\nconst autoMode = (msg.payload === true || msg.payload === \"true\" || msg.payload === 1 || msg.payload === \"1\");\nflow.set(\"auto_mode\", autoMode);\n\n// Output 1: Khóa/Mở khóa nút Tưới Thủ Công (chỉ mở khi tắt Auto)\nconst msgBtn = { enabled: !autoMode };\n\n// Output 2: Gửi MQTT xuống ESP32 (retain = true)\nconst msgMqtt = {\n    topic: \"irrigation/pump/auto\",\n    payload: autoMode ? \"true\" : \"false\",\n    qos: 1,\n    retain: true\n};\n\n// Output 3: Lưu trạng thái Auto lên Firebase RTDB (/pump_config.json) nếu thay đổi\nlet msgFirebase = null;\nif (flow.get(\"firebase_auto_mode\") !== autoMode) {\n    flow.set(\"firebase_auto_mode\", autoMode);\n    const nowMs = Date.now();\n    const vnDate = new Date(nowMs + 7 * 60 * 60 * 1000);\n    const isoVn = vnDate.toISOString().replace(\"Z\", \"+07:00\");\n    const authQuery = FIREBASE_AUTH ? `?auth=${FIREBASE_AUTH}` : \"\";\n\n    msgFirebase = {\n        method: \"PUT\",\n        url: `${FIREBASE_DB_URL}/pump_config.json${authQuery}`,\n        headers: { \"Content-Type\": \"application/json\" },\n        payload: {\n            auto_mode: autoMode,\n            updated_at: nowMs,\n            iso_time: isoVn\n        }\n    };\n}\n\n// Output 4: Cập nhật hiển thị trạng thái máy bơm\nconst waterLow = flow.get(\"water_is_low\") === true;\nlet statusText = autoMode\n    ? \"Đang chạy Auto (Khóa nút thủ công)\"\n    : \"Chế độ Thủ công (Chờ bấm tưới 5s)\";\nif (waterLow) {\n    statusText += \" | CẢNH BÁO: Mực nước thấp ≤ 20%\";\n}\nconst msgStatus = { payload: statusText };\n\nnode.status({\n    fill: autoMode ? \"blue\" : \"grey\",\n    shape: \"dot\",\n    text: autoMode ? \"Auto: ON (Khóa Manual)\" : \"Auto: OFF (Mở Manual)\"\n});\n\nreturn [msgBtn, msgMqtt, msgFirebase, msgStatus];",
+        "outputs": 4,
         "timeout": "",
         "noerr": 0,
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 490,
-        "y": 600,
+        "x": 560,
+        "y": 820,
         "wires": [
             [
-                "d2_btn_pump",
-                "d2_text_status"
+                "d2_btn_pump"
             ],
-            []
-        ]
-    },
-    {
-        "id": "d2_trigger_pump",
-        "type": "trigger",
-        "z": "3f1d8f934cc8df30",
-        "name": "Hẹn giờ 5s",
-        "op1": "ĐANG BƠM NƯỚC...",
-        "op2": "ĐÃ TẮT BƠM",
-        "op1type": "str",
-        "op2type": "str",
-        "duration": "5",
-        "units": "s",
-        "outputs": 1,
-        "x": 990,
-        "y": 500,
-        "wires": [
+            [
+                "d2_mqtt_out_auto"
+            ],
+            [
+                "d2_http_put_auto_fb"
+            ],
             [
                 "d2_text_status"
             ]
@@ -369,8 +356,8 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 670,
-        "y": 200,
+        "x": 830,
+        "y": 40,
         "wires": [
             []
         ]
@@ -382,8 +369,8 @@
         "name": "Xử lý Khóa",
         "func": "if (msg.payload === true) {\n    // Khóa ô nhập liệu\n    return { enabled: false };\n} else {\n    // Mở lại ô nhập liệu\n    return { enabled: true };\n}",
         "outputs": 1,
-        "x": 670,
-        "y": 280,
+        "x": 750,
+        "y": 180,
         "wires": [
             [
                 "email_input_node"
@@ -408,7 +395,7 @@
         "payload": "",
         "payloadType": "date",
         "x": 440,
-        "y": 380,
+        "y": 240,
         "wires": [
             [
                 "pack_auto_email"
@@ -422,8 +409,8 @@
         "name": "Đóng gói Email",
         "func": "let emailNhan = flow.get(\"target_email\");\n\nif (!emailNhan) {\n    node.status({fill:\"red\",shape:\"ring\",text:\"Chưa có email\"});\n    return null;\n}\n\nnode.status({fill:\"blue\",shape:\"dot\",text:\"Đang gửi...\"});\nmsg.to = emailNhan;\nmsg.topic = \"Báo cáo tự động - Hệ Thống Tưới Cây\";\nmsg.payload = \"Báo cáo định kỳ:\\n- Độ ẩm: 65%\\n- Ánh sáng: 850\\n- Trạng thái bơm: Ổn định\";\n\nreturn msg;",
         "outputs": 1,
-        "x": 660,
-        "y": 380,
+        "x": 740,
+        "y": 260,
         "wires": [
             [
                 "auto_email_out"
@@ -456,7 +443,7 @@
         "iconPosition": "left",
         "iconInnerPosition": "inside",
         "x": 450,
-        "y": 200,
+        "y": 40,
         "wires": [
             [
                 "save_email_func"
@@ -478,7 +465,7 @@
         "icon": "",
         "iconPosition": "left",
         "payload": "1",
-        "payloadType": "num",
+        "payloadType": "str",
         "topic": "",
         "topicType": "str",
         "buttonColor": "",
@@ -491,11 +478,11 @@
         "enablePointerup": false,
         "pointerupPayload": "",
         "pointerupPayloadType": "str",
-        "x": 800,
-        "y": 500,
+        "x": 840,
+        "y": 660,
         "wires": [
             [
-                "d2_trigger_pump"
+                "d2_fn_manual_guard"
             ]
         ]
     },
@@ -516,8 +503,8 @@
         "onvalueType": "bool",
         "offvalue": "false",
         "offvalueType": "bool",
-        "x": 270,
-        "y": 600,
+        "x": 470,
+        "y": 720,
         "wires": [
             [
                 "d2_func_toggle"
@@ -550,7 +537,7 @@
         "officon": "",
         "offcolor": "",
         "x": 440,
-        "y": 280,
+        "y": 160,
         "wires": [
             [
                 "lock_logic_func"
@@ -577,8 +564,8 @@
         "className": "",
         "value": "payload",
         "valueType": "msg",
-        "x": 540,
-        "y": 520,
+        "x": 860,
+        "y": 440,
         "wires": []
     },
     {
@@ -593,8 +580,8 @@
         "label": "Trạng thái máy bơm:",
         "format": "{{msg.payload}}",
         "layout": "row-spread",
-        "x": 1220,
-        "y": 600,
+        "x": 1400,
+        "y": 960,
         "wires": []
     },
     {
@@ -652,8 +639,8 @@
         "height": "6",
         "className": "",
         "interpolation": "linear",
-        "x": 1150,
-        "y": 720,
+        "x": 1290,
+        "y": 1120,
         "wires": [
             []
         ]
@@ -702,8 +689,8 @@
         "sizeGap": "",
         "sizeKeyThickness": "",
         "className": "",
-        "x": 530,
-        "y": 460,
+        "x": 870,
+        "y": 340,
         "wires": [
             []
         ]
@@ -717,8 +704,8 @@
         "secure": true,
         "tls": true,
         "name": "Gửi Email",
-        "x": 860,
-        "y": 380,
+        "x": 1040,
+        "y": 260,
         "wires": []
     },
     {
@@ -733,7 +720,7 @@
         "onceDelay": "2",
         "topic": "",
         "x": 160,
-        "y": 720,
+        "y": 1160,
         "wires": [
             [
                 "node_http_get_pred"
@@ -756,8 +743,8 @@
         "authType": "",
         "senderr": false,
         "headers": [],
-        "x": 480,
-        "y": 720,
+        "x": 520,
+        "y": 1160,
         "wires": [
             [
                 "node_fn_format_chart"
@@ -776,11 +763,237 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 810,
-        "y": 720,
+        "x": 890,
+        "y": 1160,
         "wires": [
             [
                 "d2_chart_light"
+            ]
+        ]
+    },
+    {
+        "id": "d2_inj_load_auto_fb",
+        "type": "inject",
+        "z": "3f1d8f934cc8df30",
+        "name": "Khôi phục Auto từ Firebase (khi khởi động)",
+        "props": [],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "1",
+        "topic": "",
+        "x": 170,
+        "y": 620,
+        "wires": [
+            [
+                "d2_http_get_auto_fb"
+            ]
+        ]
+    },
+    {
+        "id": "d2_http_get_auto_fb",
+        "type": "http request",
+        "z": "3f1d8f934cc8df30",
+        "name": "GET /pump_config.json",
+        "method": "GET",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "https://automatic-irrigation-sys-863af-default-rtdb.asia-southeast1.firebasedatabase.app/pump_config.json",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 470,
+        "y": 620,
+        "wires": [
+            [
+                "d2_fn_restore_auto_fb"
+            ]
+        ]
+    },
+    {
+        "id": "d2_fn_restore_auto_fb",
+        "type": "function",
+        "z": "3f1d8f934cc8df30",
+        "name": "Nạp trạng thái Auto về Switch",
+        "func": "const cfg = msg.payload;\nlet autoMode = false;\nif (cfg && typeof cfg.auto_mode === \"boolean\") {\n    autoMode = cfg.auto_mode;\n}\n\nflow.set(\"auto_mode\", autoMode);\nflow.set(\"firebase_auto_mode\", autoMode);\nnode.status({\n    fill: \"green\",\n    shape: \"dot\",\n    text: `Firebase Auto: ${autoMode ? \"ON\" : \"OFF\"}`\n});\n\nreturn { payload: autoMode };",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 870,
+        "y": 580,
+        "wires": [
+            [
+                "d2_switch_auto"
+            ]
+        ]
+    },
+    {
+        "id": "d2_mqtt_out_auto",
+        "type": "mqtt out",
+        "z": "3f1d8f934cc8df30",
+        "name": "MQTT Out: irrigation/pump/auto",
+        "topic": "irrigation/pump/auto",
+        "qos": "1",
+        "retain": "true",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "cfg_mqtt_broker",
+        "x": 1050,
+        "y": 740,
+        "wires": []
+    },
+    {
+        "id": "d2_http_put_auto_fb",
+        "type": "http request",
+        "z": "3f1d8f934cc8df30",
+        "name": "PUT /pump_config.json (Lưu Auto)",
+        "method": "use",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 1060,
+        "y": 820,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "d2_fn_manual_guard",
+        "type": "function",
+        "z": "3f1d8f934cc8df30",
+        "name": "Kiểm tra Manual (tắt Auto & đủ nước)",
+        "func": "const autoMode = flow.get(\"auto_mode\") === true;\nif (autoMode) {\n    node.status({ fill: \"yellow\", shape: \"ring\", text: \"Bỏ qua: Đang bật Auto\" });\n    return [null, { payload: \"Đang chạy Auto (Tắt Auto để tưới thủ công)\" }];\n}\n\nconst waterLow = flow.get(\"water_is_low\") === true;\nif (waterLow) {\n    const pct = flow.get(\"water_level_pct\");\n    const pctText = (pct !== undefined && pct !== null) ? ` (${pct}%)` : \"\";\n    node.status({ fill: \"red\", shape: \"dot\", text: \"Chặn bơm: Cạn nước <= 20%\" });\n    return [null, { payload: `KHÓA BƠM: Mực nước thấp ≤ 20%${pctText}` }];\n}\n\nnode.status({ fill: \"green\", shape: \"dot\", text: \"Gửi lệnh tưới 5s\" });\nreturn [\n    { topic: \"irrigation/pump/manual\", payload: \"1\", qos: 1, retain: false },\n    { payload: \"Đang gửi lệnh tưới 5s tới ESP32...\" }\n];",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1130,
+        "y": 660,
+        "wires": [
+            [
+                "d2_mqtt_out_manual"
+            ],
+            [
+                "d2_text_status"
+            ]
+        ]
+    },
+    {
+        "id": "d2_mqtt_out_manual",
+        "type": "mqtt out",
+        "z": "3f1d8f934cc8df30",
+        "name": "MQTT Out: irrigation/pump/manual",
+        "topic": "irrigation/pump/manual",
+        "qos": "1",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "cfg_mqtt_broker",
+        "x": 1680,
+        "y": 740,
+        "wires": []
+    },
+    {
+        "id": "d2_mqtt_in_pump_status",
+        "type": "mqtt in",
+        "z": "3f1d8f934cc8df30",
+        "name": "MQTT In: irrigation/pump/status",
+        "topic": "irrigation/pump/status",
+        "qos": "0",
+        "datatype": "utf8",
+        "broker": "cfg_mqtt_broker",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 210,
+        "y": 980,
+        "wires": [
+            [
+                "d2_fn_pump_status"
+            ]
+        ]
+    },
+    {
+        "id": "d2_fn_pump_status",
+        "type": "function",
+        "z": "3f1d8f934cc8df30",
+        "name": "Cập nhật Trạng thái Bơm thật từ ESP32",
+        "func": "const raw = String(msg.payload || \"\").trim().toUpperCase();\nconst isOn = (raw === \"ON\" || raw === \"1\" || raw === \"TRUE\");\nconst autoMode = flow.get(\"auto_mode\") === true;\nconst waterLow = flow.get(\"water_is_low\") === true;\nconst waterPct = flow.get(\"water_level_pct\");\n\nflow.set(\"pump_status\", isOn ? \"ON\" : \"OFF\");\n\nlet text = \"\";\nif (isOn) {\n    text = autoMode\n        ? \"ĐANG BƠM NƯỚC... (Tự động theo độ ẩm)\"\n        : \"ĐANG BƠM NƯỚC... (Thủ công 5s)\";\n} else if (waterLow) {\n    const pctStr = (waterPct !== undefined && waterPct !== null) ? ` (${waterPct}%)` : \"\";\n    text = `ĐÃ TẮT BƠM (Khóa cạn nước ≤ 20%${pctStr})`;\n} else {\n    text = autoMode\n        ? \"ĐÃ TẮT BƠM (Đang bật Auto - Chờ độ ẩm < 30%)\"\n        : \"ĐÃ TẮT BƠM (Sẵn sàng tưới thủ công)\";\n}\n\nnode.status({\n    fill: isOn ? \"green\" : (waterLow ? \"red\" : \"grey\"),\n    shape: \"dot\",\n    text: `ESP32: ${isOn ? \"ON\" : \"OFF\"}`\n});\n\nreturn { payload: text };",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 660,
+        "y": 960,
+        "wires": [
+            [
+                "d2_text_status"
+            ]
+        ]
+    },
+    {
+        "id": "d2_mqtt_in_water",
+        "type": "mqtt in",
+        "z": "3f1d8f934cc8df30",
+        "name": "MQTT In: irrigation/sensor/water_level",
+        "topic": "irrigation/sensor/water_level",
+        "qos": "0",
+        "datatype": "utf8",
+        "broker": "cfg_mqtt_broker",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 190,
+        "y": 1060,
+        "wires": [
+            [
+                "d2_fn_water_guard"
+            ]
+        ]
+    },
+    {
+        "id": "d2_fn_water_guard",
+        "type": "function",
+        "z": "3f1d8f934cc8df30",
+        "name": "Theo dõi mực nước (khóa chạy khô <= 20%)",
+        "func": "const pct = Number(msg.payload);\nif (Number.isNaN(pct)) return null;\n\nconst prevLow = flow.get(\"water_is_low\");\nconst isLow = pct <= 20;\n\nflow.set(\"water_level_pct\", pct);\nflow.set(\"water_is_low\", isLow);\n\nnode.status({\n    fill: isLow ? \"red\" : \"blue\",\n    shape: \"dot\",\n    text: `Mực nước: ${pct}%${isLow ? \" (THẤP)\" : \"\"}`\n});\n\nif (isLow && prevLow !== true) {\n    return { payload: `ĐÃ TẮT BƠM (Khóa cạn nước ≤ 20% - ${pct}%)` };\n}\nreturn null;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 650,
+        "y": 1060,
+        "wires": [
+            [
+                "d2_text_status"
             ]
         ]
     },
