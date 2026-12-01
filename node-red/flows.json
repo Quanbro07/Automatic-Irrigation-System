@@ -8,6 +8,13 @@
         "env": []
     },
     {
+        "id": "tab_feature4_light_cloud",
+        "type": "tab",
+        "label": "#4 Light -> Firebase Cloud",
+        "disabled": false,
+        "info": "Chức năng #4: Nhận cường độ ánh sáng từ MQTT (irrigation/sensor/light), gom trung bình theo chu kỳ cố định (mặc định 60s) để đảm bảo chuỗi thời gian đều cho Chart (#5) và ARIMA/SARIMA (#11), rồi lưu lên Firebase Realtime Database."
+    },
+    {
         "id": "0b715e8cfdfe231b",
         "type": "ui-base",
         "name": "My Dashboard",
@@ -65,6 +72,20 @@
         }
     },
     {
+        "id": "cfg_mqtt_broker",
+        "type": "mqtt-broker",
+        "name": "Local/Cloud MQTT Broker",
+        "broker": "localhost",
+        "port": "1883",
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": "4",
+        "keepalive": "60",
+        "cleansession": true,
+        "autoUnsubscribe": true
+    },
+    {
         "id": "d2_page",
         "type": "ui-page",
         "name": "Hệ Thống Tưới Cây",
@@ -74,39 +95,6 @@
         "layout": "grid",
         "theme": "d2_theme",
         "order": 2,
-        "className": ""
-    },
-    {
-        "id": "d2_group_monitor",
-        "type": "ui-group",
-        "name": "1. Thông số Môi trường",
-        "page": "d2_page",
-        "width": "6",
-        "height": "1",
-        "order": 1,
-        "showTitle": true,
-        "className": ""
-    },
-    {
-        "id": "d2_group_control",
-        "type": "ui-group",
-        "name": "2. Điều khiển Tưới",
-        "page": "d2_page",
-        "width": "6",
-        "height": "1",
-        "order": 2,
-        "showTitle": true,
-        "className": ""
-    },
-    {
-        "id": "d2_group_chart",
-        "type": "ui-group",
-        "name": "3. Biểu đồ Ánh sáng (Firebase & ARIMA)",
-        "page": "d2_page",
-        "width": "12",
-        "height": "1",
-        "order": 3,
-        "showTitle": true,
         "className": ""
     },
     {
@@ -145,6 +133,39 @@
         "className": "",
         "visible": "true",
         "disabled": "false"
+    },
+    {
+        "id": "d2_group_monitor",
+        "type": "ui-group",
+        "name": "1. Thông số Môi trường",
+        "page": "d2_page",
+        "width": "6",
+        "height": "1",
+        "order": 1,
+        "showTitle": true,
+        "className": ""
+    },
+    {
+        "id": "d2_group_control",
+        "type": "ui-group",
+        "name": "2. Điều khiển Tưới",
+        "page": "d2_page",
+        "width": "6",
+        "height": "1",
+        "order": 2,
+        "showTitle": true,
+        "className": ""
+    },
+    {
+        "id": "d2_group_chart",
+        "type": "ui-group",
+        "name": "3. Biểu đồ Ánh sáng (Firebase & ARIMA)",
+        "page": "d2_page",
+        "width": "12",
+        "height": "1",
+        "order": 3,
+        "showTitle": true,
+        "className": ""
     },
     {
         "id": "email_group_node",
@@ -188,56 +209,6 @@
         ]
     },
     {
-        "id": "d2_gauge_moisture",
-        "type": "ui-gauge",
-        "z": "3f1d8f934cc8df30",
-        "name": "Độ ẩm đất",
-        "group": "d2_group_monitor",
-        "order": 1,
-        "value": "payload",
-        "valueType": "msg",
-        "width": "6",
-        "height": "4",
-        "gtype": "gauge-battery",
-        "title": "Độ ẩm đất hiện tại",
-        "alwaysShowTitle": false,
-        "units": "%",
-        "icon": "",
-        "prefix": "",
-        "suffix": "",
-        "segments": [
-            {
-                "from": "0",
-                "color": "#ff0000",
-                "text": "",
-                "textType": "label"
-            },
-            {
-                "from": "30",
-                "color": "#cea81c",
-                "text": "",
-                "textType": "label"
-            },
-            {
-                "from": "60",
-                "color": "#4bce12",
-                "text": "",
-                "textType": "label"
-            }
-        ],
-        "min": 0,
-        "max": 100,
-        "sizeThickness": "",
-        "sizeGap": "",
-        "sizeKeyThickness": "",
-        "className": "",
-        "x": 530,
-        "y": 460,
-        "wires": [
-            []
-        ]
-    },
-    {
         "id": "d2_inj_light",
         "type": "inject",
         "z": "3f1d8f934cc8df30",
@@ -259,55 +230,6 @@
         "wires": [
             [
                 "d2_text_light"
-            ]
-        ]
-    },
-    {
-        "id": "d2_text_light",
-        "type": "ui-text",
-        "z": "3f1d8f934cc8df30",
-        "group": "d2_group_monitor",
-        "order": 2,
-        "width": "6",
-        "height": "1",
-        "name": "Cường độ sáng",
-        "label": "Cường độ ánh sáng:",
-        "format": "{{msg.payload}}",
-        "layout": "row-right",
-        "style": false,
-        "font": "",
-        "fontSize": "",
-        "color": "#000000",
-        "wrapText": false,
-        "className": "",
-        "value": "payload",
-        "valueType": "msg",
-        "x": 540,
-        "y": 520,
-        "wires": []
-    },
-    {
-        "id": "d2_switch_auto",
-        "type": "ui-switch",
-        "z": "3f1d8f934cc8df30",
-        "name": "Auto Mode",
-        "label": "Chế độ Tưới Tự Động (Auto)",
-        "group": "d2_group_control",
-        "order": 1,
-        "width": "6",
-        "height": "1",
-        "passthru": true,
-        "decouple": false,
-        "topic": "",
-        "onvalue": "true",
-        "onvalueType": "bool",
-        "offvalue": "false",
-        "offvalueType": "bool",
-        "x": 270,
-        "y": 600,
-        "wires": [
-            [
-                "d2_func_toggle"
             ]
         ]
     },
@@ -334,42 +256,6 @@
         ]
     },
     {
-        "id": "d2_btn_pump",
-        "type": "ui-button",
-        "z": "3f1d8f934cc8df30",
-        "group": "d2_group_control",
-        "name": "Nút Tưới Nước",
-        "label": "BẤM TƯỚI NƯỚC (5s)",
-        "order": 2,
-        "width": "6",
-        "height": "1",
-        "emulateClick": false,
-        "className": "",
-        "icon": "",
-        "iconPosition": "left",
-        "payload": "1",
-        "payloadType": "num",
-        "topic": "",
-        "topicType": "str",
-        "buttonColor": "",
-        "textColor": "",
-        "iconColor": "",
-        "enableClick": true,
-        "enablePointerdown": false,
-        "pointerdownPayload": "",
-        "pointerdownPayloadType": "str",
-        "enablePointerup": false,
-        "pointerupPayload": "",
-        "pointerupPayloadType": "str",
-        "x": 800,
-        "y": 500,
-        "wires": [
-            [
-                "d2_trigger_pump"
-            ]
-        ]
-    },
-    {
         "id": "d2_trigger_pump",
         "type": "trigger",
         "z": "3f1d8f934cc8df30",
@@ -390,160 +276,6 @@
         ]
     },
     {
-        "id": "d2_text_status",
-        "type": "ui-text",
-        "z": "3f1d8f934cc8df30",
-        "group": "d2_group_control",
-        "order": 3,
-        "width": "6",
-        "height": "1",
-        "name": "Trạng thái Bơm",
-        "label": "Trạng thái máy bơm:",
-        "format": "{{msg.payload}}",
-        "layout": "row-spread",
-        "x": 1220,
-        "y": 600,
-        "wires": []
-    },
-    {
-        "id": "d2_inj_chart",
-        "type": "inject",
-        "z": "3f1d8f934cc8df30",
-        "name": "Bơm dữ liệu giả vào Chart",
-        "props": [
-            {
-                "p": "payload"
-            }
-        ],
-        "repeat": "",
-        "crontab": "",
-        "once": true,
-        "onceDelay": 0.2,
-        "topic": "",
-        "payload": "",
-        "payloadType": "date",
-        "x": 300,
-        "y": 700,
-        "wires": [
-            [
-                "d2_func_chart"
-            ]
-        ]
-    },
-    {
-        "id": "d2_func_chart",
-        "type": "function",
-        "z": "3f1d8f934cc8df30",
-        "name": "Mock Data (Firebase + ARIMA)",
-        "func": "const now = Date.now();\nconst step = 10 * 60 * 1000; // Khoảng cách mỗi điểm: 10 phút (tính bằng ms)\n\nmsg.payload = [\n    // Dữ liệu quá khứ từ Firebase (30 phút trước -> Hiện tại)\n    { \"series\": \"Thực tế (Firebase)\", \"x\": now - 3 * step, \"y\": 400 },\n    { \"series\": \"Thực tế (Firebase)\", \"x\": now - 2 * step, \"y\": 650 },\n    { \"series\": \"Thực tế (Firebase)\", \"x\": now - 1 * step, \"y\": 850 },\n    { \"series\": \"Thực tế (Firebase)\", \"x\": now, \"y\": 950 },\n\n    // Dữ liệu dự đoán ARIMA (Hiện tại -> 30 phút tiếp theo)\n    { \"series\": \"Dự đoán (ARIMA)\", \"x\": now, \"y\": 950 },\n    { \"series\": \"Dự đoán (ARIMA)\", \"x\": now + 1 * step, \"y\": 1020 },\n    { \"series\": \"Dự đoán (ARIMA)\", \"x\": now + 2 * step, \"y\": 980 },\n    { \"series\": \"Dự đoán (ARIMA)\", \"x\": now + 3 * step, \"y\": 800 }\n];\n\nreturn msg;",
-        "outputs": 1,
-        "timeout": "",
-        "noerr": 0,
-        "initialize": "",
-        "finalize": "",
-        "libs": [],
-        "x": 570,
-        "y": 700,
-        "wires": [
-            [
-                "d2_chart_light"
-            ]
-        ]
-    },
-    {
-        "id": "d2_chart_light",
-        "type": "ui-chart",
-        "z": "3f1d8f934cc8df30",
-        "group": "d2_group_chart",
-        "name": "Biểu đồ Ánh sáng",
-        "label": "Biến thiên Cường độ Ánh sáng",
-        "order": 1,
-        "chartType": "line",
-        "category": "series",
-        "categoryType": "property",
-        "xAxisLabel": "",
-        "xAxisProperty": "x",
-        "xAxisPropertyType": "property",
-        "xAxisType": "time",
-        "xAxisFormat": "",
-        "xAxisFormatType": "auto",
-        "xmin": "",
-        "xmax": "",
-        "yAxisLabel": "",
-        "yAxisProperty": "y",
-        "yAxisPropertyType": "property",
-        "ymin": "",
-        "ymax": "",
-        "bins": "",
-        "action": "replace",
-        "stackSeries": false,
-        "pointRadius": "",
-        "showLegend": true,
-        "removeOlder": "2",
-        "removeOlderPoints": "",
-        "colors": [
-            "#1f77b4",
-            "#aec7e8",
-            "#ff7f0e",
-            "#2ca02c",
-            "#98df8a",
-            "#d62728",
-            "#ff9896",
-            "#9467bd",
-            "#c5b0d5"
-        ],
-        "textColor": [
-            "#666666"
-        ],
-        "textColorDefault": true,
-        "gridColor": [
-            "#e5e5e5"
-        ],
-        "gridColorDefault": true,
-        "width": "12",
-        "height": "6",
-        "className": "",
-        "interpolation": "linear",
-        "x": 830,
-        "y": 700,
-        "wires": [
-            []
-        ]
-    },
-    {
-        "id": "email_input_node",
-        "type": "ui-text-input",
-        "z": "3f1d8f934cc8df30",
-        "group": "email_group_node",
-        "name": "Nhập Email Nhận",
-        "label": "Email nhận báo cáo:",
-        "order": 1,
-        "width": 0,
-        "height": 0,
-        "topic": "",
-        "topicType": "str",
-        "mode": "text",
-        "tooltip": "",
-        "delay": 300,
-        "passthru": true,
-        "sendOnDelay": true,
-        "sendOnBlur": true,
-        "sendOnEnter": true,
-        "className": "",
-        "clearable": false,
-        "sendOnClear": false,
-        "icon": "",
-        "iconPosition": "left",
-        "iconInnerPosition": "inside",
-        "x": 450,
-        "y": 200,
-        "wires": [
-            [
-                "save_email_func"
-            ]
-        ]
-    },
-    {
         "id": "save_email_func",
         "type": "function",
         "z": "3f1d8f934cc8df30",
@@ -559,39 +291,6 @@
         "y": 200,
         "wires": [
             []
-        ]
-    },
-    {
-        "id": "lock_switch_node",
-        "type": "ui-switch",
-        "z": "3f1d8f934cc8df30",
-        "name": "Công tắc Khóa",
-        "label": "Khóa ô nhập (chống nhầm)",
-        "group": "email_group_node",
-        "order": 2,
-        "width": 0,
-        "height": 0,
-        "passthru": true,
-        "decouple": false,
-        "topic": "",
-        "topicType": "str",
-        "className": "",
-        "layout": "",
-        "clickableArea": "switch",
-        "onvalue": "true",
-        "onvalueType": "bool",
-        "onicon": "",
-        "oncolor": "",
-        "offvalue": "false",
-        "offvalueType": "bool",
-        "officon": "",
-        "offcolor": "",
-        "x": 440,
-        "y": 280,
-        "wires": [
-            [
-                "lock_logic_func"
-            ]
         ]
     },
     {
@@ -650,6 +349,283 @@
         ]
     },
     {
+        "id": "email_input_node",
+        "type": "ui-text-input",
+        "z": "3f1d8f934cc8df30",
+        "group": "email_group_node",
+        "name": "Nhập Email Nhận",
+        "label": "Email nhận báo cáo:",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "topic": "",
+        "topicType": "str",
+        "mode": "text",
+        "tooltip": "",
+        "delay": 300,
+        "passthru": true,
+        "sendOnDelay": true,
+        "sendOnBlur": true,
+        "sendOnEnter": true,
+        "className": "",
+        "clearable": false,
+        "sendOnClear": false,
+        "icon": "",
+        "iconPosition": "left",
+        "iconInnerPosition": "inside",
+        "x": 450,
+        "y": 200,
+        "wires": [
+            [
+                "save_email_func"
+            ]
+        ]
+    },
+    {
+        "id": "d2_btn_pump",
+        "type": "ui-button",
+        "z": "3f1d8f934cc8df30",
+        "group": "d2_group_control",
+        "name": "Nút Tưới Nước",
+        "label": "BẤM TƯỚI NƯỚC (5s)",
+        "order": 2,
+        "width": "6",
+        "height": "1",
+        "emulateClick": false,
+        "className": "",
+        "icon": "",
+        "iconPosition": "left",
+        "payload": "1",
+        "payloadType": "num",
+        "topic": "",
+        "topicType": "str",
+        "buttonColor": "",
+        "textColor": "",
+        "iconColor": "",
+        "enableClick": true,
+        "enablePointerdown": false,
+        "pointerdownPayload": "",
+        "pointerdownPayloadType": "str",
+        "enablePointerup": false,
+        "pointerupPayload": "",
+        "pointerupPayloadType": "str",
+        "x": 800,
+        "y": 500,
+        "wires": [
+            [
+                "d2_trigger_pump"
+            ]
+        ]
+    },
+    {
+        "id": "d2_switch_auto",
+        "type": "ui-switch",
+        "z": "3f1d8f934cc8df30",
+        "name": "Auto Mode",
+        "label": "Chế độ Tưới Tự Động (Auto)",
+        "group": "d2_group_control",
+        "order": 1,
+        "width": "6",
+        "height": "1",
+        "passthru": true,
+        "decouple": false,
+        "topic": "",
+        "onvalue": "true",
+        "onvalueType": "bool",
+        "offvalue": "false",
+        "offvalueType": "bool",
+        "x": 270,
+        "y": 600,
+        "wires": [
+            [
+                "d2_func_toggle"
+            ]
+        ]
+    },
+    {
+        "id": "lock_switch_node",
+        "type": "ui-switch",
+        "z": "3f1d8f934cc8df30",
+        "name": "Công tắc Khóa",
+        "label": "Khóa ô nhập (chống nhầm)",
+        "group": "email_group_node",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "passthru": true,
+        "decouple": false,
+        "topic": "",
+        "topicType": "str",
+        "className": "",
+        "layout": "",
+        "clickableArea": "switch",
+        "onvalue": "true",
+        "onvalueType": "bool",
+        "onicon": "",
+        "oncolor": "",
+        "offvalue": "false",
+        "offvalueType": "bool",
+        "officon": "",
+        "offcolor": "",
+        "x": 440,
+        "y": 280,
+        "wires": [
+            [
+                "lock_logic_func"
+            ]
+        ]
+    },
+    {
+        "id": "d2_text_light",
+        "type": "ui-text",
+        "z": "3f1d8f934cc8df30",
+        "group": "d2_group_monitor",
+        "order": 2,
+        "width": "6",
+        "height": "1",
+        "name": "Cường độ sáng",
+        "label": "Cường độ ánh sáng:",
+        "format": "{{msg.payload}}",
+        "layout": "row-right",
+        "style": false,
+        "font": "",
+        "fontSize": "",
+        "color": "#000000",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 540,
+        "y": 520,
+        "wires": []
+    },
+    {
+        "id": "d2_text_status",
+        "type": "ui-text",
+        "z": "3f1d8f934cc8df30",
+        "group": "d2_group_control",
+        "order": 3,
+        "width": "6",
+        "height": "1",
+        "name": "Trạng thái Bơm",
+        "label": "Trạng thái máy bơm:",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "x": 1220,
+        "y": 600,
+        "wires": []
+    },
+    {
+        "id": "d2_chart_light",
+        "type": "ui-chart",
+        "z": "3f1d8f934cc8df30",
+        "group": "d2_group_chart",
+        "name": "Biểu đồ Ánh sáng",
+        "label": "Biến thiên Cường độ Ánh sáng",
+        "order": 1,
+        "chartType": "line",
+        "category": "series",
+        "categoryType": "property",
+        "xAxisLabel": "",
+        "xAxisProperty": "x",
+        "xAxisPropertyType": "property",
+        "xAxisType": "time",
+        "xAxisFormat": "",
+        "xAxisFormatType": "auto",
+        "xmin": "",
+        "xmax": "",
+        "yAxisLabel": "",
+        "yAxisProperty": "y",
+        "yAxisPropertyType": "property",
+        "ymin": "",
+        "ymax": "",
+        "bins": "",
+        "action": "replace",
+        "stackSeries": false,
+        "pointRadius": "",
+        "showLegend": true,
+        "removeOlder": "2",
+        "removeOlderPoints": "",
+        "colors": [
+            "#1f77b4",
+            "#aec7e8",
+            "#ff7f0e",
+            "#2ca02c",
+            "#98df8a",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "textColor": [
+            "#666666"
+        ],
+        "textColorDefault": true,
+        "gridColor": [
+            "#e5e5e5"
+        ],
+        "gridColorDefault": true,
+        "width": "12",
+        "height": "6",
+        "className": "",
+        "interpolation": "linear",
+        "x": 1150,
+        "y": 720,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "d2_gauge_moisture",
+        "type": "ui-gauge",
+        "z": "3f1d8f934cc8df30",
+        "name": "Độ ẩm đất",
+        "group": "d2_group_monitor",
+        "order": 1,
+        "value": "payload",
+        "valueType": "msg",
+        "width": "6",
+        "height": "4",
+        "gtype": "gauge-battery",
+        "title": "Độ ẩm đất hiện tại",
+        "alwaysShowTitle": false,
+        "units": "%",
+        "icon": "",
+        "prefix": "",
+        "suffix": "",
+        "segments": [
+            {
+                "from": "0",
+                "color": "#ff0000",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "30",
+                "color": "#cea81c",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "60",
+                "color": "#4bce12",
+                "text": "",
+                "textType": "label"
+            }
+        ],
+        "min": 0,
+        "max": 100,
+        "sizeThickness": "",
+        "sizeGap": "",
+        "sizeKeyThickness": "",
+        "className": "",
+        "x": 530,
+        "y": 460,
+        "wires": [
+            []
+        ]
+    },
+    {
         "id": "auto_email_out",
         "type": "e-mail",
         "z": "3f1d8f934cc8df30",
@@ -660,6 +636,322 @@
         "name": "Gửi Email",
         "x": 860,
         "y": 380,
+        "wires": []
+    },
+    {
+        "id": "node_inject_pull_pred",
+        "type": "inject",
+        "z": "3f1d8f934cc8df30",
+        "name": "Cập nhật Chart Thực tế + ARIMA (30s)",
+        "props": [],
+        "repeat": "30",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "2",
+        "topic": "",
+        "x": 160,
+        "y": 720,
+        "wires": [
+            [
+                "node_http_get_pred"
+            ]
+        ]
+    },
+    {
+        "id": "node_http_get_pred",
+        "type": "http request",
+        "z": "3f1d8f934cc8df30",
+        "name": "GET /light_predictions.json",
+        "method": "GET",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "https://automatic-irrigation-sys-863af-default-rtdb.asia-southeast1.firebasedatabase.app/light_predictions.json",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 480,
+        "y": 720,
+        "wires": [
+            [
+                "node_fn_format_chart"
+            ]
+        ]
+    },
+    {
+        "id": "node_fn_format_chart",
+        "type": "function",
+        "z": "3f1d8f934cc8df30",
+        "name": "Đóng gói 2 đường Chart (Firebase + ARIMA)",
+        "func": "const data = msg.payload;\nif (!data || !Array.isArray(data.history) || !Array.isArray(data.forecast)) {\n    node.status({ fill: \"yellow\", shape: \"ring\", text: \"Chua co du lieu du doan\" });\n    return null;\n}\n\n// Đường 1: Dữ liệu thực tế từ Firebase\nconst actualPts = data.history.map(p => ({ x: p.timestamp, y: p.light }));\n\n// Đường 2: Nối điểm cuối cùng của thực tế sang chuỗi dự đoán để đường liền mạch trên biểu đồ\nconst forecastPts = [];\nif (actualPts.length > 0) {\n    forecastPts.push(actualPts[actualPts.length - 1]);\n}\nfor (const p of data.forecast) {\n    forecastPts.push({ x: p.timestamp, y: p.light });\n}\n\n// Định dạng chuẩn cho node ui_chart (Node-RED Dashboard)\nmsg.payload = [{\n    series: [\"Thực tế (Firebase)\", `Dự đoán (${data.model || 'ARIMA'})`],\n    data: [actualPts, forecastPts],\n    labels: [\"\"]\n}];\n\nnode.status({ fill: \"green\", shape: \"dot\", text: `${data.model} | ${actualPts.length} thuc + ${data.forecast.length} du doan` });\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 810,
+        "y": 720,
+        "wires": [
+            [
+                "d2_chart_light"
+            ]
+        ]
+    },
+    {
+        "id": "node_mqtt_in_light",
+        "type": "mqtt in",
+        "z": "tab_feature4_light_cloud",
+        "name": "MQTT In: irrigation/sensor/light",
+        "topic": "irrigation/sensor/light",
+        "qos": "0",
+        "datatype": "utf8",
+        "broker": "cfg_mqtt_broker",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 180,
+        "y": 120,
+        "wires": [
+            [
+                "node_fn_buffer"
+            ]
+        ]
+    },
+    {
+        "id": "node_inject_sim_light",
+        "type": "inject",
+        "z": "tab_feature4_light_cloud",
+        "name": "Test giả lập ánh sáng (72.5)",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "72.5",
+        "payloadType": "num",
+        "x": 180,
+        "y": 180,
+        "wires": [
+            [
+                "node_fn_buffer"
+            ]
+        ]
+    },
+    {
+        "id": "node_fn_buffer",
+        "type": "function",
+        "z": "tab_feature4_light_cloud",
+        "name": "1. Gom mẫu vào Buffer",
+        "func": "// Chuyển payload sang số và kiểm tra hợp lệ\nconst val = Number(msg.payload);\nif (Number.isNaN(val)) {\n    node.warn(\"Bo qua gia tri anh sang khong hop le: \" + msg.payload);\n    return null;\n}\n\n// Lưu vào mảng tạm trong flow context\nconst buf = flow.get(\"light_buffer\") || [];\nbuf.push(val);\nflow.set(\"light_buffer\", buf);\nflow.set(\"light_last_valid\", { value: val, ts: Date.now() });\n\nnode.status({ fill: \"blue\", shape: \"dot\", text: `Buffer: ${buf.length} mau | Moi nhat: ${val}` });\nreturn null;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 470,
+        "y": 140,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "node_inject_interval",
+        "type": "inject",
+        "z": "tab_feature4_light_cloud",
+        "name": "2. Chu kỳ lưu Cloud",
+        "props": [
+            {
+                "p": "interval_sec",
+                "v": "15",
+                "vt": "num"
+            }
+        ],
+        "repeat": "60",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 5,
+        "topic": "",
+        "x": 180,
+        "y": 280,
+        "wires": [
+            [
+                "node_fn_prepare_firebase"
+            ]
+        ]
+    },
+    {
+        "id": "node_fn_prepare_firebase",
+        "type": "function",
+        "z": "tab_feature4_light_cloud",
+        "name": "3. Tính trung bình & Đóng gói Firebase",
+        "func": "// ============================================================\n// CẤU HÌNH FIREBASE (THAY URL CỦA BẠN VÀO ĐÂY, KHÔNG CÓ DẤU / CUỐI)\n// Ví dụ: https://smart-garden-abc-default-rtdb.asia-southeast1.firebasedatabase.app\n// ============================================================\nconst FIREBASE_DB_URL = \"https://automatic-irrigation-sys-863af-default-rtdb.asia-southeast1.firebasedatabase.app/\";\nconst FIREBASE_AUTH = \"\"; // Để trống nếu đang dùng Test Mode, hoặc điền Database Secret\n\nconst intervalSec = msg.interval_sec || 60;\nconst buf = flow.get(\"light_buffer\") || [];\n\nif (buf.length === 0) {\n    node.status({ fill: \"yellow\", shape: \"ring\", text: \"Chua co mau moi trong chu ky\" });\n    return null; // Không ghi bản ghi rỗng nếu ESP32 đang tắt\n}\n\n// Tính trung bình cộng các mẫu trong chu kỳ -> mượt dữ liệu cho ARIMA/SARIMA\nconst sum = buf.reduce((acc, v) => acc + v, 0);\nconst avgLight = Math.round((sum / buf.length) * 100) / 100;\nconst sampleCount = buf.length;\n\n// Xóa buffer cho chu kỳ tiếp theo\nflow.set(\"light_buffer\", []);\n\n// Tạo mốc thời gian chuẩn (Unix ms + ISO UTC+7 Việt Nam)\nconst nowMs = Date.now();\nconst vnDate = new Date(nowMs + 7 * 60 * 60 * 1000);\nconst isoVn = vnDate.toISOString().replace(\"Z\", \"+07:00\");\n\nconst record = {\n    light: avgLight,\n    samples: sampleCount,\n    interval_sec: intervalSec,\n    timestamp: nowMs,\n    iso_time: isoVn\n};\n\nconst authQuery = FIREBASE_AUTH ? `?auth=${FIREBASE_AUTH}` : \"\";\n\n// Đầu ra 1: POST thêm bản ghi vào chuỗi thời gian /light_logs\nconst msgLog = {\n    method: \"POST\",\n    url: `${FIREBASE_DB_URL}/light_logs.json${authQuery}`,\n    headers: { \"Content-Type\": \"application/json\" },\n    payload: record\n};\n\n// Đầu ra 2: PUT cập nhật giá trị mới nhất tại /light_latest\nconst msgLatest = {\n    method: \"PUT\",\n    url: `${FIREBASE_DB_URL}/light_latest.json${authQuery}`,\n    headers: { \"Content-Type\": \"application/json\" },\n    payload: record\n};\n\nnode.status({ fill: \"green\", shape: \"dot\", text: `Gui: ${avgLight} (${sampleCount} mau) @ ${isoVn.slice(11, 19)}` });\nreturn [msgLog, msgLatest];",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 550,
+        "y": 280,
+        "wires": [
+            [
+                "node_http_post_log"
+            ],
+            [
+                "node_http_put_latest"
+            ]
+        ]
+    },
+    {
+        "id": "node_http_post_log",
+        "type": "http request",
+        "z": "tab_feature4_light_cloud",
+        "name": "4a. POST /light_logs.json",
+        "method": "use",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 870,
+        "y": 220,
+        "wires": [
+            [
+                "node_debug_firebase"
+            ]
+        ]
+    },
+    {
+        "id": "node_http_put_latest",
+        "type": "http request",
+        "z": "tab_feature4_light_cloud",
+        "name": "4b. PUT /light_latest.json",
+        "method": "use",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 890,
+        "y": 320,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "node_debug_firebase",
+        "type": "debug",
+        "z": "tab_feature4_light_cloud",
+        "name": "5. Debug Firebase Response",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "statusCode",
+        "statusType": "msg",
+        "x": 1140,
+        "y": 260,
+        "wires": []
+    },
+    {
+        "id": "node_inject_read_test",
+        "type": "inject",
+        "z": "tab_feature4_light_cloud",
+        "name": "Test đọc 50 mẫu mới nhất (cho #5 & #11)",
+        "props": [],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "x": 160,
+        "y": 420,
+        "wires": [
+            [
+                "node_fn_build_read_url"
+            ]
+        ]
+    },
+    {
+        "id": "node_fn_build_read_url",
+        "type": "function",
+        "z": "tab_feature4_light_cloud",
+        "name": "Tạo URL truy vấn theo timestamp",
+        "func": "const FIREBASE_DB_URL = \"https://YOUR-PROJECT-ID-default-rtdb.asia-southeast1.firebasedatabase.app\";\nconst limit = 50;\n\nmsg.method = \"GET\";\nmsg.url = `${FIREBASE_DB_URL}/light_logs.json?orderBy=\"timestamp\"&limitToLast=${limit}`;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 520,
+        "y": 420,
+        "wires": [
+            [
+                "node_http_get_logs"
+            ]
+        ]
+    },
+    {
+        "id": "node_http_get_logs",
+        "type": "http request",
+        "z": "tab_feature4_light_cloud",
+        "name": "GET /light_logs.json",
+        "method": "use",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 800,
+        "y": 420,
+        "wires": [
+            [
+                "node_debug_read"
+            ]
+        ]
+    },
+    {
+        "id": "node_debug_read",
+        "type": "debug",
+        "z": "tab_feature4_light_cloud",
+        "name": "Kết quả chuỗi thời gian",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 1050,
+        "y": 420,
         "wires": []
     }
 ]
