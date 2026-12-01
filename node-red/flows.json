@@ -250,6 +250,47 @@
         ]
     },
     {
+        "id": "mqtt_in_light_ui",
+        "type": "mqtt in",
+        "z": "3f1d8f934cc8df30",
+        "name": "MQTT Ánh sáng (YCNC 2)",
+        "topic": "irrigation/sensor/light",
+        "qos": "0",
+        "datatype": "utf8",
+        "broker": "cfg_mqtt_broker",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 150,
+        "y": 500,
+        "wires": [
+            [
+                "func_parse_light"
+            ]
+        ]
+    },
+    {
+        "id": "func_parse_light",
+        "type": "function",
+        "z": "3f1d8f934cc8df30",
+        "name": "Xử lý Ánh sáng",
+        "func": "const val = Number(msg.payload);\nif (Number.isNaN(val)) {\n    node.status({ fill: \"red\", shape: \"ring\", text: \"Dữ liệu lỗi: \" + msg.payload });\n    return null;\n}\nconst light = Math.max(0, Math.min(1000, Math.round(val)));\nflow.set(\"latest_light\", light);\nnode.status({ fill: \"green\", shape: \"dot\", text: String(light) });\nmsg.payload = light;\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 360,
+        "y": 500,
+        "wires": [
+            [
+                "d2_text_light"
+            ]
+        ]
+    },
+    {
         "id": "d2_inj_light",
         "type": "inject",
         "z": "3f1d8f934cc8df30",
@@ -261,13 +302,13 @@
         ],
         "repeat": "",
         "crontab": "",
-        "once": true,
+        "once": false,
         "onceDelay": 0.1,
         "topic": "",
         "payload": "850",
         "payloadType": "str",
         "x": 290,
-        "y": 520,
+        "y": 540,
         "wires": [
             [
                 "d2_text_light"

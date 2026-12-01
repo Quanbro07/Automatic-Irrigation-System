@@ -5,6 +5,7 @@
 #include "config.h"
 #include "secrets.h"
 #include "src/soil_sensor/soil_sensor.h"
+#include "src/light_sensor/light_sensor.h"
 
 WiFiClient espClient;
 PubSubClient mqttClient(espClient);
@@ -76,6 +77,7 @@ void setup() {
     Serial.println("\n=== HE THONG TUOI CAY THONG MINH (ESP32) ===");
 
     initSoilSensor();
+    initLightSensor();
 
     connectWiFi();
     mqttClient.setServer(MQTT_SERVER, MQTT_PORT);
@@ -116,6 +118,22 @@ void loop() {
             snprintf(payload, sizeof(payload), "%d", moisturePercent);
             bool ok = mqttClient.publish(TOPIC_SOIL_MOISTURE, payload, true);
             Serial.println(ok ? "[MQTT] Da gui do am dat." : "[MQTT] Gui that bai!");
+        }
+
+        // YCNC 2: Đọc cường độ ánh sáng (0..1000) và gửi qua MQTT
+        int rawLight = 0;
+        int lightIntensity = readLightIntensity(&rawLight);
+
+        Serial.print("[YCNC 2] ADC tho: ");
+        Serial.print(rawLight);
+        Serial.print(" -> Cuong do anh sang: ");
+        Serial.println(lightIntensity);
+
+        if (mqttClient.connected()) {
+            char lightPayload[8];
+            snprintf(lightPayload, sizeof(lightPayload), "%d", lightIntensity);
+            bool okLight = mqttClient.publish(TOPIC_LIGHT_INTENSITY, lightPayload, true);
+            Serial.println(okLight ? "[MQTT] Da gui cuong do anh sang." : "[MQTT] Gui anh sang that bai!");
         }
     }
 }

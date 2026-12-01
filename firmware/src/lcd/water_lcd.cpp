@@ -1,6 +1,6 @@
 #include "water_lcd.h"
-#include "config.h"
-#include "srf05.h"
+#include "../../config.h"
+#include "../srf05/srf05.h"
 
 #include <Arduino.h>
 #include <Wire.h>
