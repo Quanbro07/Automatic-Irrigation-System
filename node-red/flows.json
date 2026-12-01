@@ -1333,35 +1333,5 @@
         "x": 750,
         "y": 420,
         "wires": []
-    },
-    {
-        "id": "cmt_khoa_sensors",
-        "type": "comment",
-        "z": "tab_sensors_monitor",
-        "name": "YCCB 1 & YCNC 2 — 24127186 Giáp Đăng Khoa (Cảm biến Độ ẩm đất & Ánh sáng)",
-        "info": "Nhận dữ liệu thời gian thực từ ESP32 qua MQTT, hiển thị Dashboard 2.0 và tích lũy thống kê ngày cho báo cáo Email.",
-        "x": 320,
-        "y": 40,
-        "wires": []
-    },
-    {
-        "id": "cmt_khoa_chart",
-        "type": "comment",
-        "z": "tab_light_chart_sarima",
-        "name": "YCNC 5 — 24127186 Giáp Đăng Khoa (Query Firebase /light_logs.json & vẽ Chart Dashboard 2.0)",
-        "info": "Query 50 mẫu ánh sáng thực tế mới nhất từ Firebase REST API, ghép nối chuỗi dự đoán SARIMA (YCNC 11) và hiển thị biểu đồ.",
-        "x": 360,
-        "y": 40,
-        "wires": []
-    },
-    {
-        "id": "cmt_khoa_email",
-        "type": "comment",
-        "z": "tab_email_report",
-        "name": "YCNC 7 — 24127186 Giáp Đăng Khoa (Báo cáo Email HTML + CSV mỗi ngày lúc 20:00)",
-        "info": "Quản lý email nhận báo cáo, tổng hợp thống kê ngày từ global context, gửi email HTML + file CSV đính kèm qua Gmail SMTP (SSL 465).",
-        "x": 340,
-        "y": 40,
-        "wires": []
     }
 ]
