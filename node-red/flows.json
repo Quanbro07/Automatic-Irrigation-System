@@ -626,7 +626,7 @@
         "stackSeries": false,
         "pointRadius": "",
         "showLegend": true,
-        "removeOlder": "2",
+        "removeOlder": "",
         "removeOlderPoints": "",
         "colors": [
             "#1f77b4",
@@ -731,7 +731,51 @@
         "once": true,
         "onceDelay": "2",
         "topic": "",
-        "x": 160,
+        "x": 170,
+        "y": 720,
+        "wires": [
+            [
+                "node_http_get_light_logs"
+            ]
+        ]
+    },
+    {
+        "id": "node_http_get_light_logs",
+        "type": "http request",
+        "z": "3f1d8f934cc8df30",
+        "name": "GET /light_logs.json (YCNC 5)",
+        "method": "GET",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "https://automatic-irrigation-sys-863af-default-rtdb.asia-southeast1.firebasedatabase.app/light_logs.json?orderBy=\"$key\"&limitToLast=50",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 440,
+        "y": 720,
+        "wires": [
+            [
+                "node_fn_save_logs"
+            ]
+        ]
+    },
+    {
+        "id": "node_fn_save_logs",
+        "type": "function",
+        "z": "3f1d8f934cc8df30",
+        "name": "Giữ Logs Firebase",
+        "func": "msg.firebaseLogs = msg.payload;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 680,
         "y": 720,
         "wires": [
             [
@@ -755,8 +799,8 @@
         "authType": "",
         "senderr": false,
         "headers": [],
-        "x": 480,
-        "y": 720,
+        "x": 450,
+        "y": 780,
         "wires": [
             [
                 "node_fn_format_chart"
@@ -768,15 +812,15 @@
         "type": "function",
         "z": "3f1d8f934cc8df30",
         "name": "Đóng gói 2 đường Chart (Firebase + ARIMA)",
-        "func": "const data = msg.payload;\nif (!data || !Array.isArray(data.history) || !Array.isArray(data.forecast)) {\n    node.status({ fill: \"yellow\", shape: \"ring\", text: \"Chua co du lieu du doan\" });\n    return null;\n}\n\n// Đường 1: Dữ liệu thực tế từ Firebase\nconst actualPts = data.history.map(p => ({ x: p.timestamp, y: p.light }));\n\n// Đường 2: Nối điểm cuối cùng của thực tế sang chuỗi dự đoán để đường liền mạch trên biểu đồ\nconst forecastPts = [];\nif (actualPts.length > 0) {\n    forecastPts.push(actualPts[actualPts.length - 1]);\n}\nfor (const p of data.forecast) {\n    forecastPts.push({ x: p.timestamp, y: p.light });\n}\n\n// Định dạng chuẩn cho node ui_chart (Node-RED Dashboard)\nmsg.payload = [{\n    series: [\"Thực tế (Firebase)\", `Dự đoán (${data.model || 'ARIMA'})`],\n    data: [actualPts, forecastPts],\n    labels: [\"\"]\n}];\n\nnode.status({ fill: \"green\", shape: \"dot\", text: `${data.model} | ${actualPts.length} thuc + ${data.forecast.length} du doan` });\nreturn msg;",
+        "func": "const logsObj = msg.firebaseLogs;\nconst predData = msg.payload;\n\n// 1. Lấy dữ liệu thực tế trực tiếp từ /light_logs.json (YCNC 5)\nlet actualPts = [];\nif (logsObj && typeof logsObj === \"object\" && !Array.isArray(logsObj)) {\n    actualPts = Object.values(logsObj)\n        .filter(p => p && p.timestamp != null && p.light != null && !Number.isNaN(Number(p.light)))\n        .map(p => ({ x: Number(p.timestamp), y: Number(p.light) }))\n        .sort((a, b) => a.x - b.x);\n}\n\n// Fallback sang predData.history nếu /light_logs rỗng\nif (actualPts.length === 0 && predData && Array.isArray(predData.history)) {\n    actualPts = predData.history\n        .filter(p => p && p.timestamp != null && p.light != null)\n        .map(p => ({ x: Number(p.timestamp), y: Number(p.light) }))\n        .sort((a, b) => a.x - b.x);\n}\n\nconst chartData = [];\nfor (const p of actualPts) {\n    chartData.push({ series: \"Thực tế (Firebase)\", x: p.x, y: p.y });\n}\n\n// 2. Nối thêm chuỗi dự đoán từ /light_predictions.json (YCNC 11)\nlet forecastCount = 0;\nif (predData && Array.isArray(predData.forecast) && predData.forecast.length > 0) {\n    const forecastLabel = `Dự đoán (${predData.model || \"ARIMA\"})`;\n    const firstForecastTs = Number(predData.forecast[0].timestamp);\n\n    // Nối điểm thực tế gần nhất trước dự đoán để đường liền mạch\n    const anchor = actualPts.filter(p => p.x <= firstForecastTs).slice(-1)[0];\n    if (anchor) {\n        chartData.push({ series: forecastLabel, x: anchor.x, y: anchor.y });\n    }\n    for (const p of predData.forecast) {\n        if (p && p.timestamp != null && p.light != null && !Number.isNaN(Number(p.light))) {\n            chartData.push({ series: forecastLabel, x: Number(p.timestamp), y: Number(p.light) });\n            forecastCount++;\n        }\n    }\n}\n\nif (chartData.length === 0) {\n    node.status({ fill: \"yellow\", shape: \"ring\", text: \"Chưa có dữ liệu trên Firebase\" });\n    return null;\n}\n\n// Định dạng mảng phẳng chuẩn cho @flowfuse/node-red-dashboard (Dashboard 2.0 ui-chart)\nmsg.payload = chartData;\nnode.status({\n    fill: \"green\",\n    shape: \"dot\",\n    text: `${actualPts.length} thực tế + ${forecastCount} dự đoán`\n});\nreturn msg;",
         "outputs": 1,
         "timeout": 0,
         "noerr": 0,
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 810,
-        "y": 720,
+        "x": 800,
+        "y": 780,
         "wires": [
             [
                 "d2_chart_light"
@@ -877,7 +921,7 @@
         "type": "function",
         "z": "tab_feature4_light_cloud",
         "name": "3. Tính trung bình & Đóng gói Firebase",
-        "func": "// ============================================================\n// CẤU HÌNH FIREBASE (THAY URL CỦA BẠN VÀO ĐÂY, KHÔNG CÓ DẤU / CUỐI)\n// Ví dụ: https://smart-garden-abc-default-rtdb.asia-southeast1.firebasedatabase.app\n// ============================================================\nconst FIREBASE_DB_URL = \"https://automatic-irrigation-sys-863af-default-rtdb.asia-southeast1.firebasedatabase.app/\";\nconst FIREBASE_AUTH = \"\"; // Để trống nếu đang dùng Test Mode, hoặc điền Database Secret\n\nconst intervalSec = msg.interval_sec || 60;\nconst buf = flow.get(\"light_buffer\") || [];\n\nif (buf.length === 0) {\n    node.status({ fill: \"yellow\", shape: \"ring\", text: \"Chua co mau moi trong chu ky\" });\n    return null; // Không ghi bản ghi rỗng nếu ESP32 đang tắt\n}\n\n// Tính trung bình cộng các mẫu trong chu kỳ -> mượt dữ liệu cho ARIMA/SARIMA\nconst sum = buf.reduce((acc, v) => acc + v, 0);\nconst avgLight = Math.round((sum / buf.length) * 100) / 100;\nconst sampleCount = buf.length;\n\n// Xóa buffer cho chu kỳ tiếp theo\nflow.set(\"light_buffer\", []);\n\n// Tạo mốc thời gian chuẩn (Unix ms + ISO UTC+7 Việt Nam)\nconst nowMs = Date.now();\nconst vnDate = new Date(nowMs + 7 * 60 * 60 * 1000);\nconst isoVn = vnDate.toISOString().replace(\"Z\", \"+07:00\");\n\nconst record = {\n    light: avgLight,\n    samples: sampleCount,\n    interval_sec: intervalSec,\n    timestamp: nowMs,\n    iso_time: isoVn\n};\n\nconst authQuery = FIREBASE_AUTH ? `?auth=${FIREBASE_AUTH}` : \"\";\n\n// Đầu ra 1: POST thêm bản ghi vào chuỗi thời gian /light_logs\nconst msgLog = {\n    method: \"POST\",\n    url: `${FIREBASE_DB_URL}/light_logs.json${authQuery}`,\n    headers: { \"Content-Type\": \"application/json\" },\n    payload: record\n};\n\n// Đầu ra 2: PUT cập nhật giá trị mới nhất tại /light_latest\nconst msgLatest = {\n    method: \"PUT\",\n    url: `${FIREBASE_DB_URL}/light_latest.json${authQuery}`,\n    headers: { \"Content-Type\": \"application/json\" },\n    payload: record\n};\n\nnode.status({ fill: \"green\", shape: \"dot\", text: `Gui: ${avgLight} (${sampleCount} mau) @ ${isoVn.slice(11, 19)}` });\nreturn [msgLog, msgLatest];",
+        "func": "// ============================================================\n// CẤU HÌNH FIREBASE (THAY URL CỦA BẠN VÀO ĐÂY, KHÔNG CÓ DẤU / CUỐI)\n// Ví dụ: https://smart-garden-abc-default-rtdb.asia-southeast1.firebasedatabase.app\n// ============================================================\nconst FIREBASE_DB_URL = \"https://automatic-irrigation-sys-863af-default-rtdb.asia-southeast1.firebasedatabase.app\";\nconst FIREBASE_AUTH = \"\"; // Để trống nếu đang dùng Test Mode, hoặc điền Database Secret\n\nconst intervalSec = msg.interval_sec || 60;\nconst buf = flow.get(\"light_buffer\") || [];\n\nif (buf.length === 0) {\n    node.status({ fill: \"yellow\", shape: \"ring\", text: \"Chua co mau moi trong chu ky\" });\n    return null; // Không ghi bản ghi rỗng nếu ESP32 đang tắt\n}\n\n// Tính trung bình cộng các mẫu trong chu kỳ -> mượt dữ liệu cho ARIMA/SARIMA\nconst sum = buf.reduce((acc, v) => acc + v, 0);\nconst avgLight = Math.round((sum / buf.length) * 100) / 100;\nconst sampleCount = buf.length;\n\n// Xóa buffer cho chu kỳ tiếp theo\nflow.set(\"light_buffer\", []);\n\n// Tạo mốc thời gian chuẩn (Unix ms + ISO UTC+7 Việt Nam)\nconst nowMs = Date.now();\nconst vnDate = new Date(nowMs + 7 * 60 * 60 * 1000);\nconst isoVn = vnDate.toISOString().replace(\"Z\", \"+07:00\");\n\nconst record = {\n    light: avgLight,\n    samples: sampleCount,\n    interval_sec: intervalSec,\n    timestamp: nowMs,\n    iso_time: isoVn\n};\n\nconst authQuery = FIREBASE_AUTH ? `?auth=${FIREBASE_AUTH}` : \"\";\n\n// Đầu ra 1: POST thêm bản ghi vào chuỗi thời gian /light_logs\nconst msgLog = {\n    method: \"POST\",\n    url: `${FIREBASE_DB_URL}/light_logs.json${authQuery}`,\n    headers: { \"Content-Type\": \"application/json\" },\n    payload: record\n};\n\n// Đầu ra 2: PUT cập nhật giá trị mới nhất tại /light_latest\nconst msgLatest = {\n    method: \"PUT\",\n    url: `${FIREBASE_DB_URL}/light_latest.json${authQuery}`,\n    headers: { \"Content-Type\": \"application/json\" },\n    payload: record\n};\n\nnode.status({ fill: \"green\", shape: \"dot\", text: `Gui: ${avgLight} (${sampleCount} mau) @ ${isoVn.slice(11, 19)}` });\nreturn [msgLog, msgLatest];",
         "outputs": 2,
         "timeout": 0,
         "noerr": 0,
@@ -982,7 +1026,7 @@
         "type": "function",
         "z": "tab_feature4_light_cloud",
         "name": "Tạo URL truy vấn theo timestamp",
-        "func": "const FIREBASE_DB_URL = \"https://YOUR-PROJECT-ID-default-rtdb.asia-southeast1.firebasedatabase.app\";\nconst limit = 50;\n\nmsg.method = \"GET\";\nmsg.url = `${FIREBASE_DB_URL}/light_logs.json?orderBy=\"timestamp\"&limitToLast=${limit}`;\nreturn msg;",
+        "func": "const FIREBASE_DB_URL = \"https://automatic-irrigation-sys-863af-default-rtdb.asia-southeast1.firebasedatabase.app\";\nconst limit = 50;\n\nmsg.method = \"GET\";\nmsg.url = `${FIREBASE_DB_URL}/light_logs.json?orderBy=\"$key\"&limitToLast=${limit}`;\nreturn msg;",
         "outputs": 1,
         "timeout": 0,
         "noerr": 0,
