@@ -21,6 +21,28 @@
 #define PIN_LCD_SCL         22   // YCNC 1: Màn hình LCD 2004 I2C - SCL
 
 // ============================================================================
+// CẤU HÌNH YCNC #1: CẢM BIẾN SIÊU ÂM HY-SRF05 + MÀN HÌNH LCD 2004 I2C
+// ============================================================================
+// Địa chỉ I2C của mạch chuyển đổi PCF8574 (thường là 0x27, một số mạch là 0x3F)
+#define LCD_I2C_ADDR              0x27
+#define LCD_COLS                  20
+#define LCD_ROWS                  4
+
+// Thông số hiệu chỉnh bình chứa nước (ĐO THỰC TẾ bằng thước rồi điền lại!)
+// - TANK_EMPTY_CM: khoảng cách từ mặt cảm biến xuống ĐÁY BÌNH (khi cạn nước, 0%)
+// - TANK_FULL_CM : khoảng cách từ mặt cảm biến xuống MỰC NƯỚC ĐẦY (100%)
+//   Lưu ý: HY-SRF05 có vùng mù ~2cm, nên đặt cảm biến cao hơn mực đầy >= 3-4cm.
+#define TANK_EMPTY_CM             25.0f
+#define TANK_FULL_CM              5.0f
+
+// Ngưỡng cảnh báo mực nước thấp (%) -> dùng để cảnh báo LCD & bảo vệ bơm chạy khô
+#define WATER_LOW_THRESHOLD_PCT   20
+
+// Lọc nhiễu siêu âm (lấy trung vị N mẫu mỗi lần đo) & chu kỳ cập nhật LCD (ms)
+#define ULTRASONIC_SAMPLES        5
+#define LCD_REFRESH_INTERVAL_MS   500
+
+// ============================================================================
 // CẤU HÌNH MQTT CHUNG (ESP32 <-> Node-RED)
 // Lưu ý: Wi-Fi SSID/Password và MQTT user/pass đặt riêng trong file secrets.h
 // ============================================================================
