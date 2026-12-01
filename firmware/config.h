@@ -43,6 +43,24 @@
 #define LCD_REFRESH_INTERVAL_MS   500
 
 // ============================================================================
+// CẤU HÌNH YCCB #2: ĐIỀU KHIỂN MÁY BƠM RELAY 5V (Trần Ngọc Quân)
+// ============================================================================
+// Module Relay 5V có Opto kích mức CAO (HIGH = bật bơm, LOW = tắt bơm).
+// Nếu đổi sang module kích mức thấp, chỉ cần đảo 2 hằng số này.
+#define RELAY_ACTIVE_LEVEL        HIGH
+#define RELAY_INACTIVE_LEVEL      LOW
+
+// Ngưỡng độ ẩm đất (%) cho chế độ Auto (có trễ hysteresis chống bật/tắt liên tục)
+// - Dưới SOIL_AUTO_START_PCT : tự động bật bơm
+// - Từ SOIL_AUTO_STOP_PCT trở lên : tự động tắt bơm
+#define SOIL_AUTO_START_PCT       30
+#define SOIL_AUTO_STOP_PCT        50
+
+// Lọc nhiễu ADC độ ẩm đất & chu kỳ cập nhật logic bơm (ms)
+#define SOIL_ADC_SAMPLES          5
+#define PUMP_CONTROL_INTERVAL_MS  200
+
+// ============================================================================
 // CẤU HÌNH MQTT CHUNG (ESP32 <-> Node-RED)
 // Lưu ý: Wi-Fi SSID/Password và MQTT user/pass đặt riêng trong file secrets.h
 // ============================================================================
