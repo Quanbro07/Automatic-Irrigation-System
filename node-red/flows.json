@@ -1,0 +1,643 @@
+[
+    {
+        "id": "3f1d8f934cc8df30",
+        "type": "tab",
+        "label": "Flow 1",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "0b715e8cfdfe231b",
+        "type": "ui-base",
+        "name": "My Dashboard",
+        "path": "/dashboard",
+        "appIcon": "",
+        "includeClientData": true,
+        "acceptsClientConfig": [
+            "ui-notification",
+            "ui-control"
+        ],
+        "showPathInSidebar": false,
+        "headerContent": "page",
+        "navigationStyle": "default",
+        "titleBarStyle": "default",
+        "showReconnectNotification": true,
+        "notificationDisplayTime": 1,
+        "showDisconnectNotification": true,
+        "allowInstall": false
+    },
+    {
+        "id": "869fddb2ae4da56b",
+        "type": "ui-theme",
+        "name": "Default Theme",
+        "colors": {
+            "surface": "#fcfcfd",
+            "primary": "#0d74ce",
+            "bgPage": "#f9f9fb",
+            "groupBg": "#ffffff",
+            "groupOutline": "#d9d9e0"
+        },
+        "sizes": {
+            "density": "default",
+            "pagePadding": "12px",
+            "groupGap": "12px",
+            "groupBorderRadius": "4px",
+            "widgetGap": "12px"
+        }
+    },
+    {
+        "id": "d2_theme",
+        "type": "ui-theme",
+        "name": "Default Theme",
+        "colors": {
+            "surface": "#ffffff",
+            "primary": "#0094ce",
+            "bgPage": "#eeeeee",
+            "groupBg": "#ffffff",
+            "groupOutline": "#cccccc"
+        },
+        "sizes": {
+            "pagePadding": "12px",
+            "groupGap": "12px",
+            "groupBorderRadius": "4px",
+            "widgetGap": "12px"
+        }
+    },
+    {
+        "id": "d2_page",
+        "type": "ui-page",
+        "name": "Hệ Thống Tưới Cây",
+        "ui": "0b715e8cfdfe231b",
+        "path": "/home",
+        "icon": "home",
+        "layout": "grid",
+        "theme": "d2_theme",
+        "order": 2,
+        "className": ""
+    },
+    {
+        "id": "d2_group_monitor",
+        "type": "ui-group",
+        "name": "1. Thông số Môi trường",
+        "page": "d2_page",
+        "width": "6",
+        "height": "1",
+        "order": 1,
+        "showTitle": true,
+        "className": ""
+    },
+    {
+        "id": "d2_group_control",
+        "type": "ui-group",
+        "name": "2. Điều khiển Tưới",
+        "page": "d2_page",
+        "width": "6",
+        "height": "1",
+        "order": 2,
+        "showTitle": true,
+        "className": ""
+    },
+    {
+        "id": "d2_group_chart",
+        "type": "ui-group",
+        "name": "3. Biểu đồ Ánh sáng (Firebase & ARIMA)",
+        "page": "d2_page",
+        "width": "12",
+        "height": "1",
+        "order": 3,
+        "showTitle": true,
+        "className": ""
+    },
+    {
+        "id": "email_page_node",
+        "type": "ui-page",
+        "name": "Cài đặt Email",
+        "ui": "0b715e8cfdfe231b",
+        "path": "/email",
+        "icon": "mail",
+        "layout": "grid",
+        "theme": "869fddb2ae4da56b",
+        "breakpoints": [
+            {
+                "name": "Default",
+                "px": "0",
+                "cols": "3"
+            },
+            {
+                "name": "Tablet",
+                "px": "576",
+                "cols": "6"
+            },
+            {
+                "name": "Small Desktop",
+                "px": "768",
+                "cols": "9"
+            },
+            {
+                "name": "Desktop",
+                "px": "1024",
+                "cols": "12"
+            }
+        ],
+        "tabs": [],
+        "order": 3,
+        "className": "",
+        "visible": "true",
+        "disabled": "false"
+    },
+    {
+        "id": "email_group_node",
+        "type": "ui-group",
+        "name": "Email",
+        "page": "email_page_node",
+        "width": "6",
+        "height": "1",
+        "order": 1,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "d2_inj_moisture",
+        "type": "inject",
+        "z": "3f1d8f934cc8df30",
+        "name": "Giả lập Độ ẩm (65%)",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "65",
+        "payloadType": "num",
+        "x": 280,
+        "y": 460,
+        "wires": [
+            [
+                "d2_gauge_moisture"
+            ]
+        ]
+    },
+    {
+        "id": "d2_gauge_moisture",
+        "type": "ui-gauge",
+        "z": "3f1d8f934cc8df30",
+        "name": "Độ ẩm đất",
+        "group": "d2_group_monitor",
+        "order": 1,
+        "value": "payload",
+        "valueType": "msg",
+        "width": "6",
+        "height": "4",
+        "gtype": "gauge-battery",
+        "title": "Độ ẩm đất hiện tại",
+        "alwaysShowTitle": false,
+        "units": "%",
+        "icon": "",
+        "prefix": "",
+        "suffix": "",
+        "segments": [
+            {
+                "from": "0",
+                "color": "#ff0000",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "30",
+                "color": "#cea81c",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "60",
+                "color": "#4bce12",
+                "text": "",
+                "textType": "label"
+            }
+        ],
+        "min": 0,
+        "max": 100,
+        "sizeThickness": "",
+        "sizeGap": "",
+        "sizeKeyThickness": "",
+        "className": "",
+        "x": 530,
+        "y": 460,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "d2_inj_light",
+        "type": "inject",
+        "z": "3f1d8f934cc8df30",
+        "name": "Giả lập Ánh sáng (850)",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "850",
+        "payloadType": "str",
+        "x": 290,
+        "y": 520,
+        "wires": [
+            [
+                "d2_text_light"
+            ]
+        ]
+    },
+    {
+        "id": "d2_text_light",
+        "type": "ui-text",
+        "z": "3f1d8f934cc8df30",
+        "group": "d2_group_monitor",
+        "order": 2,
+        "width": "6",
+        "height": "1",
+        "name": "Cường độ sáng",
+        "label": "Cường độ ánh sáng:",
+        "format": "{{msg.payload}}",
+        "layout": "row-right",
+        "style": false,
+        "font": "",
+        "fontSize": "",
+        "color": "#000000",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 540,
+        "y": 520,
+        "wires": []
+    },
+    {
+        "id": "d2_switch_auto",
+        "type": "ui-switch",
+        "z": "3f1d8f934cc8df30",
+        "name": "Auto Mode",
+        "label": "Chế độ Tưới Tự Động (Auto)",
+        "group": "d2_group_control",
+        "order": 1,
+        "width": "6",
+        "height": "1",
+        "passthru": true,
+        "decouple": false,
+        "topic": "",
+        "onvalue": "true",
+        "onvalueType": "bool",
+        "offvalue": "false",
+        "offvalueType": "bool",
+        "x": 270,
+        "y": 600,
+        "wires": [
+            [
+                "d2_func_toggle"
+            ]
+        ]
+    },
+    {
+        "id": "d2_func_toggle",
+        "type": "function",
+        "z": "3f1d8f934cc8df30",
+        "name": "Uncheck -> Mở khóa nút",
+        "func": "if (msg.payload === false) {\n    return { enabled: true, payload: \"Chờ bấm tưới thủ công\" };\n} else {\n    return { enabled: false, payload: \"Đang chạy Auto (Khóa nút)\" };\n}",
+        "outputs": 1,
+        "x": 490,
+        "y": 600,
+        "wires": [
+            [
+                "d2_btn_pump",
+                "d2_text_status"
+            ]
+        ]
+    },
+    {
+        "id": "d2_btn_pump",
+        "type": "ui-button",
+        "z": "3f1d8f934cc8df30",
+        "group": "d2_group_control",
+        "name": "Nút Tưới Nước",
+        "label": "BẤM TƯỚI NƯỚC (5s)",
+        "order": 2,
+        "width": "6",
+        "height": "1",
+        "payload": "1",
+        "payloadType": "num",
+        "x": 700,
+        "y": 600,
+        "wires": [
+            [
+                "d2_trigger_pump"
+            ]
+        ]
+    },
+    {
+        "id": "d2_trigger_pump",
+        "type": "trigger",
+        "z": "3f1d8f934cc8df30",
+        "name": "Hẹn giờ 5s",
+        "op1": "ĐANG BƠM NƯỚC...",
+        "op2": "ĐÃ TẮT BƠM",
+        "op1type": "str",
+        "op2type": "str",
+        "duration": "5",
+        "units": "s",
+        "outputs": 1,
+        "x": 890,
+        "y": 600,
+        "wires": [
+            [
+                "d2_text_status"
+            ]
+        ]
+    },
+    {
+        "id": "d2_text_status",
+        "type": "ui-text",
+        "z": "3f1d8f934cc8df30",
+        "group": "d2_group_control",
+        "order": 3,
+        "width": "6",
+        "height": "1",
+        "name": "Trạng thái Bơm",
+        "label": "Trạng thái máy bơm:",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "x": 1090,
+        "y": 600,
+        "wires": []
+    },
+    {
+        "id": "d2_inj_chart",
+        "type": "inject",
+        "z": "3f1d8f934cc8df30",
+        "name": "Bơm dữ liệu giả vào Chart",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.2,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 300,
+        "y": 700,
+        "wires": [
+            [
+                "d2_func_chart"
+            ]
+        ]
+    },
+    {
+        "id": "d2_func_chart",
+        "type": "function",
+        "z": "3f1d8f934cc8df30",
+        "name": "Mock Data (Firebase + ARIMA)",
+        "func": "const now = Date.now();\nconst step = 10 * 60 * 1000; // Khoảng cách mỗi điểm: 10 phút (tính bằng ms)\n\nmsg.payload = [\n    // Dữ liệu quá khứ từ Firebase (30 phút trước -> Hiện tại)\n    { \"series\": \"Thực tế (Firebase)\", \"x\": now - 3 * step, \"y\": 400 },\n    { \"series\": \"Thực tế (Firebase)\", \"x\": now - 2 * step, \"y\": 650 },\n    { \"series\": \"Thực tế (Firebase)\", \"x\": now - 1 * step, \"y\": 850 },\n    { \"series\": \"Thực tế (Firebase)\", \"x\": now, \"y\": 950 },\n\n    // Dữ liệu dự đoán ARIMA (Hiện tại -> 30 phút tiếp theo)\n    { \"series\": \"Dự đoán (ARIMA)\", \"x\": now, \"y\": 950 },\n    { \"series\": \"Dự đoán (ARIMA)\", \"x\": now + 1 * step, \"y\": 1020 },\n    { \"series\": \"Dự đoán (ARIMA)\", \"x\": now + 2 * step, \"y\": 980 },\n    { \"series\": \"Dự đoán (ARIMA)\", \"x\": now + 3 * step, \"y\": 800 }\n];\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 570,
+        "y": 700,
+        "wires": [
+            [
+                "d2_chart_light"
+            ]
+        ]
+    },
+    {
+        "id": "d2_chart_light",
+        "type": "ui-chart",
+        "z": "3f1d8f934cc8df30",
+        "group": "d2_group_chart",
+        "name": "Biểu đồ Ánh sáng",
+        "label": "Biến thiên Cường độ Ánh sáng",
+        "order": 1,
+        "chartType": "line",
+        "category": "series",
+        "categoryType": "property",
+        "xAxisLabel": "",
+        "xAxisProperty": "x",
+        "xAxisPropertyType": "property",
+        "xAxisType": "time",
+        "xAxisFormat": "",
+        "xAxisFormatType": "auto",
+        "xmin": "",
+        "xmax": "",
+        "yAxisLabel": "",
+        "yAxisProperty": "y",
+        "yAxisPropertyType": "property",
+        "ymin": "",
+        "ymax": "",
+        "bins": "",
+        "action": "replace",
+        "stackSeries": false,
+        "pointRadius": "",
+        "showLegend": true,
+        "removeOlder": "2",
+        "removeOlderPoints": "",
+        "colors": [
+            "#1f77b4",
+            "#aec7e8",
+            "#ff7f0e",
+            "#2ca02c",
+            "#98df8a",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "textColor": [
+            "#666666"
+        ],
+        "textColorDefault": true,
+        "gridColor": [
+            "#e5e5e5"
+        ],
+        "gridColorDefault": true,
+        "width": "12",
+        "height": "6",
+        "className": "",
+        "interpolation": "linear",
+        "x": 830,
+        "y": 700,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "email_input_node",
+        "type": "ui-text-input",
+        "z": "3f1d8f934cc8df30",
+        "group": "email_group_node",
+        "name": "Nhập Email Nhận",
+        "label": "Email nhận báo cáo:",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "topic": "",
+        "topicType": "str",
+        "mode": "text",
+        "tooltip": "",
+        "delay": 300,
+        "passthru": true,
+        "sendOnDelay": true,
+        "sendOnBlur": true,
+        "sendOnEnter": true,
+        "className": "",
+        "clearable": false,
+        "sendOnClear": false,
+        "icon": "",
+        "iconPosition": "left",
+        "iconInnerPosition": "inside",
+        "x": 450,
+        "y": 200,
+        "wires": [
+            [
+                "save_email_func"
+            ]
+        ]
+    },
+    {
+        "id": "save_email_func",
+        "type": "function",
+        "z": "3f1d8f934cc8df30",
+        "name": "Lưu Email",
+        "func": "flow.set(\"target_email\", msg.payload);\nnode.status({fill:\"green\",shape:\"dot\",text:\"Đã lưu: \" + msg.payload});\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 670,
+        "y": 200,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "lock_switch_node",
+        "type": "ui-switch",
+        "z": "3f1d8f934cc8df30",
+        "name": "Công tắc Khóa",
+        "label": "Khóa ô nhập (chống nhầm)",
+        "group": "email_group_node",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "passthru": true,
+        "decouple": false,
+        "topic": "",
+        "topicType": "str",
+        "className": "",
+        "layout": "",
+        "clickableArea": "switch",
+        "onvalue": "true",
+        "onvalueType": "bool",
+        "onicon": "",
+        "oncolor": "",
+        "offvalue": "false",
+        "offvalueType": "bool",
+        "officon": "",
+        "offcolor": "",
+        "x": 440,
+        "y": 280,
+        "wires": [
+            [
+                "lock_logic_func"
+            ]
+        ]
+    },
+    {
+        "id": "lock_logic_func",
+        "type": "function",
+        "z": "3f1d8f934cc8df30",
+        "name": "Xử lý Khóa",
+        "func": "if (msg.payload === true) {\n    // Khóa ô nhập liệu\n    return { enabled: false };\n} else {\n    // Mở lại ô nhập liệu\n    return { enabled: true };\n}",
+        "outputs": 1,
+        "x": 670,
+        "y": 280,
+        "wires": [
+            [
+                "email_input_node"
+            ]
+        ]
+    },
+    {
+        "id": "timer_inject_node",
+        "type": "inject",
+        "z": "3f1d8f934cc8df30",
+        "name": "Định kỳ 1 giờ",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "3600",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 440,
+        "y": 380,
+        "wires": [
+            [
+                "pack_auto_email"
+            ]
+        ]
+    },
+    {
+        "id": "pack_auto_email",
+        "type": "function",
+        "z": "3f1d8f934cc8df30",
+        "name": "Đóng gói Email",
+        "func": "let emailNhan = flow.get(\"target_email\");\n\nif (!emailNhan) {\n    node.status({fill:\"red\",shape:\"ring\",text:\"Chưa có email\"});\n    return null;\n}\n\nnode.status({fill:\"blue\",shape:\"dot\",text:\"Đang gửi...\"});\nmsg.to = emailNhan;\nmsg.topic = \"Báo cáo tự động - Hệ Thống Tưới Cây\";\nmsg.payload = \"Báo cáo định kỳ:\\n- Độ ẩm: 65%\\n- Ánh sáng: 850\\n- Trạng thái bơm: Ổn định\";\n\nreturn msg;",
+        "outputs": 1,
+        "x": 660,
+        "y": 380,
+        "wires": [
+            [
+                "auto_email_out"
+            ]
+        ]
+    },
+    {
+        "id": "auto_email_out",
+        "type": "e-mail",
+        "z": "3f1d8f934cc8df30",
+        "server": "smtp.gmail.com",
+        "port": "465",
+        "secure": true,
+        "tls": true,
+        "name": "Gửi Email",
+        "x": 860,
+        "y": 380,
+        "wires": []
+    }
+]

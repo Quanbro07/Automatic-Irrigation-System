@@ -23,3 +23,21 @@ build/
 # File hệ thống
 .DS_Store
 Thumbs.db
+
+# Bỏ qua toàn bộ thư viện tải từ npm
+node_modules/
+**/node_modules/
+
+# Bảo mật: Không đẩy file chứa mật khẩu email, API key lên Git
+*flows_cred.json
+*_cred.json
+
+# Bỏ qua các file cấu hình máy cục bộ và file sao lưu tự động của Node-RED
+.config.*.json
+.config.*.json.backup
+*.backup
+.sessions.json
+
+# Bỏ qua dữ liệu lưu tạm (context) và log
+context/
+npm-debug.log*
