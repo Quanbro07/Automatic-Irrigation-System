@@ -4,7 +4,8 @@
 
 #include "config.h"
 #include "secrets.h"
-#include "water_lcd.h"
+#include "src/soil_sensor/soil_sensor.h"
+#include "src/light_sensor/light_sensor.h"
 
 WiFiClient espClient;
 PubSubClient mqttClient(espClient);
@@ -81,6 +82,9 @@ void setup() {
 
     // Khởi tạo YCNC #1 (HY-SRF05 + LCD 2004 I2C) trước để LCD sáng ngay lúc boot
     water_lcd_init();
+    
+    initSoilSensor();
+    initLightSensor();
 
     connectWiFi();
     mqttClient.setServer(MQTT_SERVER, MQTT_PORT);
@@ -125,6 +129,37 @@ void loop() {
                           waterPayload,
                           latestWaterLevel.distance_cm,
                           latestWaterLevel.water_height_cm);
+        // YCCB 1: Đọc độ ẩm đất và gửi qua MQTT
+        int rawSoil = 0;
+        int moisturePercent = readSoilMoisturePercent(&rawSoil);
+
+        Serial.print("[YCCB 1] ADC tho: ");
+        Serial.print(rawSoil);
+        Serial.print(" -> Do am dat: ");
+        Serial.print(moisturePercent);
+        Serial.println("%");
+
+        if (mqttClient.connected()) {
+            char payload[8];
+            snprintf(payload, sizeof(payload), "%d", moisturePercent);
+            bool ok = mqttClient.publish(TOPIC_SOIL_MOISTURE, payload, true);
+            Serial.println(ok ? "[MQTT] Da gui do am dat." : "[MQTT] Gui that bai!");
+        }
+
+        // YCNC 2: Đọc cường độ ánh sáng (0..1000) và gửi qua MQTT
+        int rawLight = 0;
+        int lightIntensity = readLightIntensity(&rawLight);
+
+        Serial.print("[YCNC 2] ADC tho: ");
+        Serial.print(rawLight);
+        Serial.print(" -> Cuong do anh sang: ");
+        Serial.println(lightIntensity);
+
+        if (mqttClient.connected()) {
+            char lightPayload[8];
+            snprintf(lightPayload, sizeof(lightPayload), "%d", lightIntensity);
+            bool okLight = mqttClient.publish(TOPIC_LIGHT_INTENSITY, lightPayload, true);
+            Serial.println(okLight ? "[MQTT] Da gui cuong do anh sang." : "[MQTT] Gui anh sang that bai!");
         }
     }
 }

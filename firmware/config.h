@@ -75,3 +75,17 @@
 // Node-RED -> ESP32 (Subscribe)
 #define TOPIC_PUMP_AUTO           "irrigation/pump/auto"           // Payload: "true" / "false" [Quân - YCCB 2]
 #define TOPIC_PUMP_MANUAL         "irrigation/pump/manual"         // Payload: "1" (tưới 5s)    [Quân - YCCB 2]
+
+// ============================================================================
+// THAM SỐ HIỆU CHỈNH & THỜI GIAN (có thể chỉnh lại khi đo thực tế)
+// ============================================================================
+#define SOIL_DRY_ADC              4095  // Giá trị ADC khi đất khô hoàn toàn (hiệu chỉnh thực tế)
+#define SOIL_WET_ADC              1500  // Giá trị ADC khi đất ướt hoàn toàn (hiệu chỉnh thực tế)
+
+#define LIGHT_DARK_ADC            4095  // Giá trị ADC khi che tối hoàn toàn (-> 0)
+#define LIGHT_BRIGHT_ADC          3300  // Giá trị ADC khi sáng mạnh / rọi flash (-> 1000)
+
+#define SENSOR_PUBLISH_INTERVAL_MS 5000 // Chu kỳ gửi dữ liệu cảm biến lên MQTT (ms)
+#define PUMP_MANUAL_DURATION_MS    5000 // Thời gian tưới thủ công mỗi lần bấm (5 giây)
+
+#endif // CONFIG_H
