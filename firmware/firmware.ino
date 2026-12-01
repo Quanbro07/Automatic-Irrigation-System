@@ -4,6 +4,7 @@
 
 #include "config.h"
 #include "secrets.h"
+#include "src/soil_sensor/soil_sensor.h"
 
 WiFiClient espClient;
 PubSubClient mqttClient(espClient);
@@ -74,6 +75,8 @@ void setup() {
     delay(500);
     Serial.println("\n=== HE THONG TUOI CAY THONG MINH (ESP32) ===");
 
+    initSoilSensor();
+
     connectWiFi();
     mqttClient.setServer(MQTT_SERVER, MQTT_PORT);
     mqttClient.setCallback(mqttCallback);
@@ -97,5 +100,22 @@ void loop() {
     unsigned long now = millis();
     if (now - lastPublishTime >= SENSOR_PUBLISH_INTERVAL_MS) {
         lastPublishTime = now;
+
+        // YCCB 1: Đọc độ ẩm đất và gửi qua MQTT
+        int rawSoil = 0;
+        int moisturePercent = readSoilMoisturePercent(&rawSoil);
+
+        Serial.print("[YCCB 1] ADC tho: ");
+        Serial.print(rawSoil);
+        Serial.print(" -> Do am dat: ");
+        Serial.print(moisturePercent);
+        Serial.println("%");
+
+        if (mqttClient.connected()) {
+            char payload[8];
+            snprintf(payload, sizeof(payload), "%d", moisturePercent);
+            bool ok = mqttClient.publish(TOPIC_SOIL_MOISTURE, payload, true);
+            Serial.println(ok ? "[MQTT] Da gui do am dat." : "[MQTT] Gui that bai!");
+        }
     }
 }
