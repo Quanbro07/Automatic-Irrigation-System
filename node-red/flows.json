@@ -544,7 +544,8 @@
         "stackSeries": false,
         "pointRadius": "",
         "showLegend": true,
-        "removeOlder": "2",
+        "removeOlder": "24",
+        "removeOlderUnit": "3600",
         "removeOlderPoints": "",
         "colors": [
             "#1f77b4",
@@ -686,7 +687,7 @@
         "type": "function",
         "z": "3f1d8f934cc8df30",
         "name": "Đóng gói 2 đường Chart (Firebase + ARIMA)",
-        "func": "const data = msg.payload;\nif (!data || !Array.isArray(data.history) || !Array.isArray(data.forecast)) {\n    node.status({ fill: \"yellow\", shape: \"ring\", text: \"Chua co du lieu du doan\" });\n    return null;\n}\n\n// Đường 1: Dữ liệu thực tế từ Firebase\nconst actualPts = data.history.map(p => ({ x: p.timestamp, y: p.light }));\n\n// Đường 2: Nối điểm cuối cùng của thực tế sang chuỗi dự đoán để đường liền mạch trên biểu đồ\nconst forecastPts = [];\nif (actualPts.length > 0) {\n    forecastPts.push(actualPts[actualPts.length - 1]);\n}\nfor (const p of data.forecast) {\n    forecastPts.push({ x: p.timestamp, y: p.light });\n}\n\n// Định dạng chuẩn cho node ui_chart (Node-RED Dashboard)\nmsg.payload = [{\n    series: [\"Thực tế (Firebase)\", `Dự đoán (${data.model || 'ARIMA'})`],\n    data: [actualPts, forecastPts],\n    labels: [\"\"]\n}];\n\nnode.status({ fill: \"green\", shape: \"dot\", text: `${data.model} | ${actualPts.length} thuc + ${data.forecast.length} du doan` });\nreturn msg;",
+        "func": "const data = msg.payload;\nif (!data || !Array.isArray(data.history) || !Array.isArray(data.forecast)) {\n    node.status({ fill: \"yellow\", shape: \"ring\", text: \"Chua co du lieu du doan\" });\n    return null;\n}\n\nconst actualSeries = \"Thực tế (Firebase)\";\nconst forecastSeries = `Dự đoán (${data.model || \"SARIMA\"})`;\nconst points = [];\n\n// 1. Dữ liệu thực tế từ Firebase\nfor (const p of data.history) {\n    points.push({ series: actualSeries, x: p.timestamp, y: p.light });\n}\n\n// 2. Nối điểm cuối thực tế sang điểm đầu dự đoán cho liền mạch\nif (data.history.length > 0) {\n    const last = data.history[data.history.length - 1];\n    points.push({ series: forecastSeries, x: last.timestamp, y: last.light });\n}\n\n// 3. Dữ liệu dự đoán SARIMA / ARIMA\nfor (const p of data.forecast) {\n    points.push({ series: forecastSeries, x: p.timestamp, y: p.light });\n}\n\nmsg.payload = points;\nnode.status({\n    fill: \"green\",\n    shape: \"dot\",\n    text: `${data.model} | ${data.history.length} thuc + ${data.forecast.length} du doan`\n});\nreturn msg;",
         "outputs": 1,
         "timeout": 0,
         "noerr": 0,
@@ -714,7 +715,7 @@
         "rap": true,
         "rh": 0,
         "inputs": 0,
-        "x": 180,
+        "x": 170,
         "y": 120,
         "wires": [
             [
@@ -726,7 +727,7 @@
         "id": "node_inject_sim_light",
         "type": "inject",
         "z": "tab_feature4_light_cloud",
-        "name": "Test giả lập ánh sáng (72.5)",
+        "name": "Test giả lập ánh sáng (750)",
         "props": [
             {
                 "p": "payload"
@@ -734,10 +735,10 @@
         ],
         "repeat": "",
         "crontab": "",
-        "once": false,
-        "onceDelay": 0.1,
+        "once": true,
+        "onceDelay": "5",
         "topic": "",
-        "payload": "72.5",
+        "payload": "750",
         "payloadType": "num",
         "x": 180,
         "y": 180,
@@ -779,8 +780,8 @@
         ],
         "repeat": "60",
         "crontab": "",
-        "once": false,
-        "onceDelay": 5,
+        "once": true,
+        "onceDelay": "15",
         "topic": "",
         "x": 180,
         "y": 280,
@@ -802,7 +803,7 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 550,
+        "x": 530,
         "y": 280,
         "wires": [
             [

@@ -4,12 +4,17 @@
 
 #include "config.h"
 #include "secrets.h"
+#include "water_lcd.h"
 
 WiFiClient espClient;
 PubSubClient mqttClient(espClient);
 
 unsigned long lastPublishTime = 0;
 unsigned long lastReconnectAttempt = 0;
+
+// --- YCNC #1: Biến trạng thái cập nhật LCD & mực nước (Trần Ngọc Quân) ---
+unsigned long lastLcdUpdateTime = 0;
+WaterLevelData latestWaterLevel = {false, -1.0f, 0.0f, 0, true};
 
 void mqttCallback(char* topic, byte* payload, unsigned int length) {
     String message;
@@ -74,6 +79,9 @@ void setup() {
     delay(500);
     Serial.println("\n=== HE THONG TUOI CAY THONG MINH (ESP32) ===");
 
+    // Khởi tạo YCNC #1 (HY-SRF05 + LCD 2004 I2C) trước để LCD sáng ngay lúc boot
+    water_lcd_init();
+
     connectWiFi();
     mqttClient.setServer(MQTT_SERVER, MQTT_PORT);
     mqttClient.setCallback(mqttCallback);
@@ -95,7 +103,28 @@ void loop() {
     }
 
     unsigned long now = millis();
+
+    // --- YCNC #1: Đọc cảm biến siêu âm & cập nhật LCD 2004 mỗi 500ms ---
+    if (now - lastLcdUpdateTime >= LCD_REFRESH_INTERVAL_MS) {
+        lastLcdUpdateTime = now;
+        latestWaterLevel = water_level_read();
+        water_lcd_render(latestWaterLevel);
+    }
+
+    // --- Chu kỳ gửi dữ liệu cảm biến lên MQTT (mỗi 5s) ---
     if (now - lastPublishTime >= SENSOR_PUBLISH_INTERVAL_MS) {
         lastPublishTime = now;
+
+        if (mqttClient.connected() && latestWaterLevel.valid) {
+            char waterPayload[8];
+            snprintf(waterPayload, sizeof(waterPayload), "%d", latestWaterLevel.percent);
+            mqttClient.publish(TOPIC_WATER_LEVEL, waterPayload);
+
+            Serial.printf("[MQTT] Publish %s = %s%% (D=%.1fcm, H=%.1fcm)\n",
+                          TOPIC_WATER_LEVEL,
+                          waterPayload,
+                          latestWaterLevel.distance_cm,
+                          latestWaterLevel.water_height_cm);
+        }
     }
 }
