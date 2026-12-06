@@ -44,3 +44,6 @@ node_modules/
 # Bỏ qua dữ liệu lưu tạm (context) và log
 context/
 npm-debug.log*
+
+# Thư mục thực hành / học cá nhân
+practice-guide/

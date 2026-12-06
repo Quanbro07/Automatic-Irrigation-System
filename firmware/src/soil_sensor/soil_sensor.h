@@ -8,7 +8,6 @@ void initSoilSensor();
 int readSoilRaw(int samples = 10);
 
 // Chuyển đổi ADC thô sang phần trăm độ ẩm đất (0% .. 100%)
-// Nếu truyền con trỏ rawOut, hàm sẽ trả thêm giá trị ADC thô ra biến đó
-int readSoilMoisturePercent(int* rawOut = nullptr);
+int readSoilMoisturePercent();
 
 #endif // SOIL_SENSOR_H

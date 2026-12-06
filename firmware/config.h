@@ -1,15 +1,7 @@
 #ifndef CONFIG_H
 #define CONFIG_H
 
-// ============================================================================
-// PHÂN CHIA CHÂN CẮM ESP32 NodeMCU LuaNode32 (38 chân)
-// Lưu ý:
-// - Cảm biến analog BẮT BUỘC dùng chân ADC1 (32, 33, 34, 35, 36, 39) vì ADC2
-//   không hoạt động khi bật Wi-Fi.
-// - Không dùng GPIO 6..11 (Flash nội) và tránh GPIO 0, 2, 12, 15 (Strapping).
-// ============================================================================
-
-// --- Phần của Giáp Đăng Khoa (24127186) ---
+//setup chân đo độ ẩm và cdas
 #define PIN_SOIL_MOISTURE   34   // YCCB 1: Cảm biến độ ẩm đất (AO - ADC1, Input-only)
 #define PIN_LIGHT_SENSOR    35   // YCNC 2: Cảm biến ánh sáng LM393 (AO - ADC1, Input-only)
 
@@ -60,10 +52,7 @@
 #define SOIL_ADC_SAMPLES          5
 #define PUMP_CONTROL_INTERVAL_MS  200
 
-// ============================================================================
-// CẤU HÌNH MQTT CHUNG (ESP32 <-> Node-RED)
-// Lưu ý: Wi-Fi SSID/Password và MQTT user/pass đặt riêng trong file secrets.h
-// ============================================================================
+// setup MQTT
 #define MQTT_PORT                 1883
 
 // ESP32 -> Node-RED (Publish)
@@ -76,9 +65,7 @@
 #define TOPIC_PUMP_AUTO           "irrigation/pump/auto"           // Payload: "true" / "false" [Quân - YCCB 2]
 #define TOPIC_PUMP_MANUAL         "irrigation/pump/manual"         // Payload: "1" (tưới 5s)    [Quân - YCCB 2]
 
-// ============================================================================
-// THAM SỐ HIỆU CHỈNH & THỜI GIAN (có thể chỉnh lại khi đo thực tế)
-// ============================================================================
+
 #define SOIL_DRY_ADC              4095  // Giá trị ADC khi đất khô hoàn toàn (hiệu chỉnh thực tế)
 #define SOIL_WET_ADC              1500  // Giá trị ADC khi đất ướt hoàn toàn (hiệu chỉnh thực tế)
 

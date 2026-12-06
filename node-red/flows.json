@@ -27,7 +27,7 @@
         "type": "tab",
         "label": "#5 & #11 Biểu đồ Ánh sáng (Firebase & SARIMA)",
         "disabled": false,
-        "info": "YCNC 5 (24127186 - Giáp Đăng Khoa) & YCNC 11 (24127518 - Trần Ngọc Quân): Định kỳ 30s query Firebase Realtime Database (/light_logs.json với orderBy=\"$key\"&limitToLast=50) lấy dữ liệu ánh sáng thực tế, kết hợp dự đoán SARIMA (/light_predictions.json) và chuẩn hóa sang Dashboard 2.0 ui-chart.",
+        "info": "YCNC 5 (24127186 - Giap Dang Khoa) & YCNC 11 (24127518 - Tran Ngoc Quan): Dinh ky 30s query Firebase (/light_predictions.json) lay lich su thuc te va du doan SARIMA de ve 2 duong len Dashboard 2.0 ui-chart.",
         "env": []
     },
     {
@@ -118,8 +118,33 @@
         "icon": "home",
         "layout": "grid",
         "theme": "d2_theme",
+        "breakpoints": [
+            {
+                "name": "Default",
+                "px": "0",
+                "cols": "3"
+            },
+            {
+                "name": "Tablet",
+                "px": "576",
+                "cols": "6"
+            },
+            {
+                "name": "Small Desktop",
+                "px": "768",
+                "cols": "9"
+            },
+            {
+                "name": "Desktop",
+                "px": "1024",
+                "cols": "12"
+            }
+        ],
+        "tabs": [],
         "order": 2,
-        "className": ""
+        "className": "",
+        "visible": "true",
+        "disabled": "false"
     },
     {
         "id": "email_page_node",
@@ -167,7 +192,12 @@
         "height": "1",
         "order": 1,
         "showTitle": true,
-        "className": ""
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
     },
     {
         "id": "d2_group_control",
@@ -211,7 +241,7 @@
         "id": "mqtt_in_moisture",
         "type": "mqtt in",
         "z": "tab_sensors_monitor",
-        "name": "MQTT Độ ẩm đất (YCCB 1)",
+        "name": "MQTT đo độ ẩm đất",
         "topic": "irrigation/sensor/moisture",
         "qos": "0",
         "datatype": "utf8",
@@ -220,7 +250,7 @@
         "rap": true,
         "rh": 0,
         "inputs": 0,
-        "x": 180,
+        "x": 170,
         "y": 120,
         "wires": [
             [
@@ -233,14 +263,14 @@
         "type": "function",
         "z": "tab_sensors_monitor",
         "name": "Xử lý Độ ẩm đất",
-        "func": "// [YCCB 1 - 24127186 Giáp Đăng Khoa] Xử lý độ ẩm đất & lưu thống kê ngày\nconst val = Number(msg.payload);\nif (Number.isNaN(val)) {\n    node.status({ fill: \"red\", shape: \"ring\", text: \"Dữ liệu lỗi: \" + msg.payload });\n    return null;\n}\nconst moisture = Math.max(0, Math.min(100, Math.round(val)));\nflow.set(\"latest_moisture\", moisture);\n\n// Lưu thống kê trong ngày vào global context để tab Email (YCNC 7) đọc được\nconst stats = global.get(\"daily_stats\") || {};\nconst m = stats.moisture || { sum: 0, count: 0, min: moisture, max: moisture };\nm.latest = moisture;\nm.sum += moisture;\nm.count += 1;\nm.min = Math.min(m.min, moisture);\nm.max = Math.max(m.max, moisture);\nstats.moisture = m;\nglobal.set(\"daily_stats\", stats);\n\nnode.status({ fill: \"green\", shape: \"dot\", text: moisture + \"%\" });\nmsg.payload = moisture;\nreturn msg;",
+        "func": "const val = Number(msg.payload);\nif (Number.isNaN(val)) {\n    node.status({ fill: \"red\", shape: \"ring\", text: \"Dữ liệu lỗi: \" + msg.payload });\n    return null;\n}\nconst moisture = Math.max(0, Math.min(100, Math.round(val)));\nflow.set(\"latest_moisture\", moisture);\n\n// Lưu thống kê trong ngày vào global context để tab Email (YCNC 7) đọc được\nconst stats = global.get(\"daily_stats\") || {};\nconst m = stats.moisture || { sum: 0, count: 0, min: moisture, max: moisture };\nm.latest = moisture;\nm.sum += moisture;\nm.count += 1;\nm.min = Math.min(m.min, moisture);\nm.max = Math.max(m.max, moisture);\nstats.moisture = m;\nglobal.set(\"daily_stats\", stats);\n\nnode.status({ fill: \"green\", shape: \"dot\", text: moisture + \"%\" });\nmsg.payload = moisture;\nreturn msg;",
         "outputs": 1,
         "timeout": "",
         "noerr": 0,
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 440,
+        "x": 460,
         "y": 120,
         "wires": [
             [
@@ -252,7 +282,7 @@
         "id": "mqtt_in_light_ui",
         "type": "mqtt in",
         "z": "tab_sensors_monitor",
-        "name": "MQTT Ánh sáng (YCNC 2)",
+        "name": "MQTT đo cường độ ánh sáng",
         "topic": "irrigation/sensor/light",
         "qos": "0",
         "datatype": "utf8",
@@ -261,7 +291,7 @@
         "rap": true,
         "rh": 0,
         "inputs": 0,
-        "x": 180,
+        "x": 190,
         "y": 280,
         "wires": [
             [
@@ -274,14 +304,14 @@
         "type": "function",
         "z": "tab_sensors_monitor",
         "name": "Xử lý Ánh sáng",
-        "func": "// [YCNC 2 - 24127186 Giáp Đăng Khoa] Xử lý cường độ ánh sáng & lưu thống kê ngày\nconst val = Number(msg.payload);\nif (Number.isNaN(val)) {\n    node.status({ fill: \"red\", shape: \"ring\", text: \"Dữ liệu lỗi: \" + msg.payload });\n    return null;\n}\nconst light = Math.max(0, Math.min(1000, Math.round(val)));\nflow.set(\"latest_light\", light);\n\n// Lưu thống kê trong ngày vào global context để tab Email (YCNC 7) đọc được\nconst stats = global.get(\"daily_stats\") || {};\nconst l = stats.light || { sum: 0, count: 0, min: light, max: light };\nl.latest = light;\nl.sum += light;\nl.count += 1;\nl.min = Math.min(l.min, light);\nl.max = Math.max(l.max, light);\nstats.light = l;\nglobal.set(\"daily_stats\", stats);\n\nnode.status({ fill: \"green\", shape: \"dot\", text: String(light) });\nmsg.payload = light;\nreturn msg;",
+        "func": "const val = Number(msg.payload);\nif (Number.isNaN(val)) {\n    node.status({ fill: \"red\", shape: \"ring\", text: \"Dữ liệu lỗi: \" + msg.payload });\n    return null;\n}\nconst light = Math.max(0, Math.min(1000, Math.round(val))); // ép về từ 0 đến 1000\nflow.set(\"latest_light\", light);\n\n// Lưu thống kê trong ngày vào global context để tab Email (YCNC 7) đọc được\nconst stats = global.get(\"daily_stats\") || {};\nconst l = stats.light || { sum: 0, count: 0, min: light, max: light };\nl.latest = light;\nl.sum += light;\nl.count += 1;\nl.min = Math.min(l.min, light);\nl.max = Math.max(l.max, light);\nstats.light = l;\nglobal.set(\"daily_stats\", stats);\n\nnode.status({ fill: \"green\", shape: \"dot\", text: String(light) });\nmsg.payload = light;\nreturn msg;",
         "outputs": 1,
         "timeout": "",
         "noerr": 0,
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 440,
+        "x": 480,
         "y": 280,
         "wires": [
             [
@@ -309,8 +339,8 @@
         "className": "",
         "value": "payload",
         "valueType": "msg",
-        "x": 720,
-        "y": 300,
+        "x": 740,
+        "y": 280,
         "wires": []
     },
     {
@@ -357,8 +387,8 @@
         "sizeGap": "",
         "sizeKeyThickness": "",
         "className": "",
-        "x": 720,
-        "y": 140,
+        "x": 730,
+        "y": 120,
         "wires": [
             []
         ]
@@ -1003,8 +1033,8 @@
         "height": "6",
         "className": "",
         "interpolation": "linear",
-        "x": 1100,
-        "y": 240,
+        "x": 990,
+        "y": 520,
         "wires": [
             []
         ]
@@ -1020,51 +1050,7 @@
         "once": true,
         "onceDelay": "2",
         "topic": "",
-        "x": 190,
-        "y": 140,
-        "wires": [
-            [
-                "node_http_get_light_logs"
-            ]
-        ]
-    },
-    {
-        "id": "node_http_get_light_logs",
-        "type": "http request",
-        "z": "tab_light_chart_sarima",
-        "name": "GET /light_logs.json (YCNC 5)",
-        "method": "GET",
-        "ret": "obj",
-        "paytoqs": "ignore",
-        "url": "https://automatic-irrigation-sys-863af-default-rtdb.asia-southeast1.firebasedatabase.app/light_logs.json?orderBy=\"$key\"&limitToLast=50",
-        "tls": "",
-        "persist": false,
-        "proxy": "",
-        "insecureHTTPParser": false,
-        "authType": "",
-        "senderr": false,
-        "headers": [],
-        "x": 470,
-        "y": 140,
-        "wires": [
-            [
-                "node_fn_save_logs"
-            ]
-        ]
-    },
-    {
-        "id": "node_fn_save_logs",
-        "type": "function",
-        "z": "tab_light_chart_sarima",
-        "name": "Giữ Logs Firebase",
-        "func": "// [YCNC 5 - 24127186 Giáp Đăng Khoa] Lưu tạm kết quả GET /light_logs.json trước khi gọi HTTP tiếp theo\nmsg.firebaseLogs = msg.payload;\nreturn msg;",
-        "outputs": 1,
-        "timeout": 0,
-        "noerr": 0,
-        "initialize": "",
-        "finalize": "",
-        "libs": [],
-        "x": 720,
+        "x": 180,
         "y": 140,
         "wires": [
             [
@@ -1088,8 +1074,8 @@
         "authType": "",
         "senderr": false,
         "headers": [],
-        "x": 470,
-        "y": 240,
+        "x": 540,
+        "y": 140,
         "wires": [
             [
                 "node_fn_format_chart"
@@ -1100,16 +1086,16 @@
         "id": "node_fn_format_chart",
         "type": "function",
         "z": "tab_light_chart_sarima",
-        "name": "Đóng gói 2 đường Chart (Firebase + ARIMA)",
-        "func": "// [YCNC 5 - 24127186 Giáp Đăng Khoa] Xử lý dữ liệu Firebase & chuẩn hóa mảng phẳng cho Dashboard 2.0 ui-chart\nconst data = msg.payload;\nif (!data || !Array.isArray(data.history) || !Array.isArray(data.forecast)) {\n    node.status({ fill: \"yellow\", shape: \"ring\", text: \"Chua co du lieu du doan\" });\n    return null;\n}\n\nconst actualSeries = \"Thực tế (Firebase)\";\nconst forecastSeries = `Dự đoán (${data.model || \"SARIMA\"})`;\nconst points = [];\n\n// 1. Dữ liệu thực tế từ Firebase\nfor (const p of data.history) {\n    points.push({ series: actualSeries, x: p.timestamp, y: p.light });\n}\n\n// 2. Nối điểm cuối thực tế sang điểm đầu dự đoán cho liền mạch\nif (data.history.length > 0) {\n    const last = data.history[data.history.length - 1];\n    points.push({ series: forecastSeries, x: last.timestamp, y: last.light });\n}\n\n// 3. Dữ liệu dự đoán SARIMA / ARIMA\nfor (const p of data.forecast) {\n    points.push({ series: forecastSeries, x: p.timestamp, y: p.light });\n}\n\nmsg.payload = points;\nnode.status({\n    fill: \"green\",\n    shape: \"dot\",\n    text: `${data.model} | ${data.history.length} thuc + ${data.forecast.length} du doan`\n});\nreturn msg;",
+        "name": "Đóng gói 2 đường Chart (Firebase + SARIMA)",
+        "func": "const data = msg.payload;\nif (!data || !Array.isArray(data.history) || !Array.isArray(data.forecast)) {\n    node.status({ fill: \"yellow\", shape: \"ring\", text: \"Chua co du lieu du doan\" });\n    return null;\n}\n\nconst actualSeries = \"Thực tế (Firebase)\";\nconst forecastSeries = `Dự đoán (${data.model || \"SARIMA\"})`;\nconst points = [];\n\n// 1. Dữ liệu thực tế từ Firebase\nfor (const p of data.history) {\n    points.push({ series: actualSeries, x: p.timestamp, y: p.light });\n}\n\n// 2. Nối điểm đầu của forecast vào điểm cuối của actual\nif (data.history.length > 0) {\n    const last = data.history[data.history.length - 1];\n    points.push({ series: forecastSeries, x: last.timestamp, y: last.light });\n}\n\n// 3. Dữ liệu dự đoán SARIMA\nfor (const p of data.forecast) {\n    points.push({ series: forecastSeries, x: p.timestamp, y: p.light });\n}\n\nmsg.payload = points;\nnode.status({\n    fill: \"green\",\n    shape: \"dot\",\n    text: `${data.model} | ${data.history.length} thuc + ${data.forecast.length} du doan`\n});\nreturn msg;",
         "outputs": 1,
         "timeout": 0,
         "noerr": 0,
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 780,
-        "y": 240,
+        "x": 800,
+        "y": 340,
         "wires": [
             [
                 "d2_chart_light"
@@ -1117,46 +1103,68 @@
         ]
     },
     {
-        "id": "save_email_func",
+        "id": "f208826aa76cdf9b",
+        "type": "ui-text-input",
+        "z": "tab_email_report",
+        "group": "email_group_node",
+        "name": "Nhập email",
+        "label": "Email nhận báo cáo:",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "topic": "topic",
+        "topicType": "msg",
+        "mode": "text",
+        "tooltip": "",
+        "delay": 300,
+        "passthru": true,
+        "sendOnDelay": false,
+        "sendOnBlur": true,
+        "sendOnEnter": true,
+        "className": "",
+        "clearable": false,
+        "sendOnClear": false,
+        "icon": "",
+        "iconPosition": "left",
+        "iconInnerPosition": "inside",
+        "x": 230,
+        "y": 180,
+        "wires": [
+            [
+                "edafe46e074ddfe1"
+            ]
+        ]
+    },
+    {
+        "id": "edafe46e074ddfe1",
         "type": "function",
         "z": "tab_email_report",
-        "name": "Lưu Email",
-        "func": "// [YCNC 7 - 24127186 Giáp Đăng Khoa] Kiểm tra định dạng và lưu email người nhận\nconst email = String(msg.payload || \"\").trim();\nconst isValid = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email);\nif (!email) {\n    flow.set(\"target_email\", \"\");\n    node.status({ fill: \"yellow\", shape: \"ring\", text: \"Chưa nhập email\" });\n    return null;\n}\nif (!isValid) {\n    node.status({ fill: \"red\", shape: \"ring\", text: \"Email không hợp lệ\" });\n    return null;\n}\nflow.set(\"target_email\", email);\nnode.status({ fill: \"green\", shape: \"dot\", text: \"Đã lưu: \" + email });\nreturn msg;",
+        "name": "Lưu email",
+        "func": "const email = String(msg.payload || \"\").trim();\nconst isValid = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email);\n\nif (!email) {\n    flow.set(\"target_email\", \"\");\n    node.status({ fill: \"yellow\", shape: \"ring\", text: \"Chưa nhập email\" });\n    return null;\n}\nif (!isValid) {\n    node.status({ fill: \"red\", shape: \"ring\", text: \"Email không hợp lệ\" });\n    return null;\n}\nflow.set(\"target_email\", email);\nnode.status({ fill: \"green\", shape: \"dot\", text: \"Đã lưu: \" + email });\nreturn msg;\n",
         "outputs": 1,
-        "timeout": "",
+        "timeout": 0,
         "noerr": 0,
         "initialize": "",
         "finalize": "",
         "libs": [],
         "x": 520,
-        "y": 120,
+        "y": 180,
         "wires": [
             []
         ]
     },
     {
-        "id": "lock_logic_func",
-        "type": "function",
-        "z": "tab_email_report",
-        "name": "Xử lý Khóa",
-        "func": "// [YCNC 7 - 24127186 Giáp Đăng Khoa] Khóa/mở ô nhập email chống sửa nhầm\nif (msg.payload === true) {\n    // Khóa ô nhập liệu\n    return { enabled: false };\n} else {\n    // Mở lại ô nhập liệu\n    return { enabled: true };\n}",
-        "outputs": 1,
-        "x": 520,
-        "y": 220,
-        "wires": [
-            [
-                "email_input_node"
-            ]
-        ]
-    },
-    {
-        "id": "timer_inject_node",
+        "id": "f0e924b676aafd15",
         "type": "inject",
         "z": "tab_email_report",
-        "name": "Định kỳ mỗi ngày (20:00)",
+        "name": "Gửi định kì mỗi ngày (20h)",
         "props": [
             {
                 "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
             }
         ],
         "repeat": "",
@@ -1166,136 +1174,35 @@
         "topic": "",
         "payload": "daily",
         "payloadType": "str",
-        "x": 170,
+        "x": 280,
         "y": 340,
         "wires": [
             [
-                "pack_auto_email"
+                "b1129e64940615e3"
             ]
         ]
     },
     {
-        "id": "pack_auto_email",
-        "type": "function",
-        "z": "tab_email_report",
-        "name": "Đóng gói Email Báo Cáo (YCNC 7)",
-        "func": "// [YCNC 7 - 24127186 Giáp Đăng Khoa] Đóng gói Email HTML + file CSV tóm tắt cuối ngày\nconst emailNhan = String(flow.get(\"target_email\") || \"\").trim();\nconst isValid = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(emailNhan);\n\nif (!emailNhan || !isValid) {\n    node.status({ fill: \"red\", shape: \"ring\", text: \"Chưa có email hợp lệ\" });\n    return [null, { payload: \"Lỗi: Vui lòng nhập địa chỉ email hợp lệ!\" }];\n}\n\nconst isDaily = (msg.payload === \"daily\");\nconst stats = global.get(\"daily_stats\") || {};\n\n// Thời gian theo múi giờ Việt Nam (UTC+7)\nconst nowVn = new Date(Date.now() + 7 * 60 * 60 * 1000);\nconst pad = n => String(n).padStart(2, \"0\");\nconst dateStr = `${pad(nowVn.getUTCDate())}/${pad(nowVn.getUTCMonth() + 1)}/${nowVn.getUTCFullYear()}`;\nconst timeStr = `${pad(nowVn.getUTCHours())}:${pad(nowVn.getUTCMinutes())}:${pad(nowVn.getUTCSeconds())}`;\nconst fileDate = `${nowVn.getUTCFullYear()}-${pad(nowVn.getUTCMonth() + 1)}-${pad(nowVn.getUTCDate())}`;\n\nconst fmt = (obj, unit) => {\n    if (!obj || !obj.count) {\n        return { latest: \"Chưa có dữ liệu\", avg: \"-\", min: \"-\", max: \"-\", count: 0 };\n    }\n    const avg = Math.round((obj.sum / obj.count) * 10) / 10;\n    return {\n        latest: `${obj.latest}${unit}`,\n        avg: `${avg}${unit}`,\n        min: `${obj.min}${unit}`,\n        max: `${obj.max}${unit}`,\n        count: obj.count\n    };\n};\n\nconst m = fmt(stats.moisture, \"%\");\nconst l = fmt(stats.light, \"\");\nconst w = fmt(stats.water, \"%\");\nconst waterWarning = (stats.water && stats.water.isLow)\n    ? \"<strong style='color:#d93025;'>CẢNH BÁO: Mực nước thấp (≤ 20%) - cần châm thêm nước!</strong>\"\n    : \"<span style='color:#188038;'>Bình thường</span>\";\n\nconst pumpObj = stats.pump || { status: \"Chưa cập nhật\", autoMode: false, onCount: 0 };\nconst pumpText = `${pumpObj.status} | Chế độ: ${pumpObj.autoMode ? \"Tự động (Auto)\" : \"Thủ công\"} | Số lần bơm hôm nay: ${pumpObj.onCount}`;\n\n// Nội dung HTML (theo sơ đồ 7b. Dispatch Mail HTML)\nconst htmlBody = `\n<div style=\"font-family:Arial,sans-serif;max-width:640px;margin:0 auto;color:#222;\">\n  <h2 style=\"color:#0d74ce;border-bottom:2px solid #0d74ce;padding-bottom:8px;\">\n    Báo Cáo Tóm Tắt Hệ Thống Tưới Cây Thông Minh\n  </h2>\n  <p><strong>Ngày báo cáo:</strong> ${dateStr} (lúc ${timeStr} - UTC+7)</p>\n  <p><strong>Loại báo cáo:</strong> ${isDaily ? \"Báo cáo định kỳ hằng ngày\" : \"Báo cáo gửi theo yêu cầu\"}</p>\n\n  <table style=\"width:100%;border-collapse:collapse;margin:16px 0;font-size:14px;\">\n    <thead>\n      <tr style=\"background:#f1f5f9;text-align:left;\">\n        <th style=\"border:1px solid #cbd5e1;padding:8px;\">Thông số</th>\n        <th style=\"border:1px solid #cbd5e1;padding:8px;\">Hiện tại</th>\n        <th style=\"border:1px solid #cbd5e1;padding:8px;\">Trung bình</th>\n        <th style=\"border:1px solid #cbd5e1;padding:8px;\">Thấp nhất</th>\n        <th style=\"border:1px solid #cbd5e1;padding:8px;\">Cao nhất</th>\n        <th style=\"border:1px solid #cbd5e1;padding:8px;\">Số mẫu</th>\n      </tr>\n    </thead>\n    <tbody>\n      <tr>\n        <td style=\"border:1px solid #cbd5e1;padding:8px;\"><strong>Độ ẩm đất</strong></td>\n        <td style=\"border:1px solid #cbd5e1;padding:8px;\">${m.latest}</td>\n        <td style=\"border:1px solid #cbd5e1;padding:8px;\">${m.avg}</td>\n        <td style=\"border:1px solid #cbd5e1;padding:8px;\">${m.min}</td>\n        <td style=\"border:1px solid #cbd5e1;padding:8px;\">${m.max}</td>\n        <td style=\"border:1px solid #cbd5e1;padding:8px;\">${m.count}</td>\n      </tr>\n      <tr>\n        <td style=\"border:1px solid #cbd5e1;padding:8px;\"><strong>Cường độ ánh sáng</strong></td>\n        <td style=\"border:1px solid #cbd5e1;padding:8px;\">${l.latest}</td>\n        <td style=\"border:1px solid #cbd5e1;padding:8px;\">${l.avg}</td>\n        <td style=\"border:1px solid #cbd5e1;padding:8px;\">${l.min}</td>\n        <td style=\"border:1px solid #cbd5e1;padding:8px;\">${l.max}</td>\n        <td style=\"border:1px solid #cbd5e1;padding:8px;\">${l.count}</td>\n      </tr>\n      <tr>\n        <td style=\"border:1px solid #cbd5e1;padding:8px;\"><strong>Lượng nước bình chứa</strong></td>\n        <td style=\"border:1px solid #cbd5e1;padding:8px;\">${w.latest}</td>\n        <td style=\"border:1px solid #cbd5e1;padding:8px;\">${w.avg}</td>\n        <td style=\"border:1px solid #cbd5e1;padding:8px;\">${w.min}</td>\n        <td style=\"border:1px solid #cbd5e1;padding:8px;\">${w.max}</td>\n        <td style=\"border:1px solid #cbd5e1;padding:8px;\">${w.count}</td>\n      </tr>\n    </tbody>\n  </table>\n\n  <p><strong>Tình trạng mực nước:</strong> ${waterWarning}</p>\n  <p><strong>Trạng thái máy bơm:</strong> ${pumpText}</p>\n  <hr style=\"border:none;border-top:1px solid #e2e8f0;margin:16px 0;\"/>\n  <p style=\"font-size:12px;color:#64748b;\">\n    File tóm tắt CSV được đính kèm theo email này. — Nhóm 4 (24C10) Hệ Thống Tưới Cây Thông Minh IoT.\n  </p>\n</div>\n`;\n\n// File CSV tóm tắt đính kèm (UTF-8 BOM để mở Excel tiếng Việt không lỗi font)\nconst csvLines = [\n    \"Ngay,Thoi_gian,Thong_so,Hien_tai,Trung_binh,Thap_nhat,Cao_nhat,So_mau\",\n    `${dateStr},${timeStr},Do am dat,${m.latest},${m.avg},${m.min},${m.max},${m.count}`,\n    `${dateStr},${timeStr},Cuong do anh sang,${l.latest},${l.avg},${l.min},${l.max},${l.count}`,\n    `${dateStr},${timeStr},Luong nuoc binh chua,${w.latest},${w.avg},${w.min},${w.max},${w.count}`,\n    `${dateStr},${timeStr},Trang thai bom,\"${pumpText}\",-,-,-,-`\n].join(\"\\r\\n\");\n\nconst mailMsg = {\n    to: emailNhan,\n    topic: `[Hệ Thống Tưới Cây] Báo cáo tóm tắt ngày ${dateStr}`,\n    payload: htmlBody,\n    attachments: [\n        {\n            filename: `bao_cao_tuoi_cay_${fileDate}.csv`,\n            content: \"\\uFEFF\" + csvLines,\n            contentType: \"text/csv; charset=utf-8\"\n        }\n    ]\n};\n\n// Reset thống kê ngày mới sau khi gửi báo cáo định kỳ hằng ngày\nif (isDaily) {\n    global.set(\"daily_stats\", {\n        pump: { status: pumpObj.status, autoMode: pumpObj.autoMode, onCount: 0 }\n    });\n}\n\nnode.status({ fill: \"green\", shape: \"dot\", text: `Đã gửi -> ${emailNhan} (@ ${timeStr})` });\nreturn [mailMsg, { payload: `Đã gửi báo cáo tới ${emailNhan} lúc ${timeStr}` }];",
-        "outputs": 2,
-        "x": 480,
-        "y": 340,
-        "wires": [
-            [
-                "auto_email_out"
-            ],
-            [
-                "email_status_text"
-            ]
-        ]
-    },
-    {
-        "id": "email_input_node",
-        "type": "ui-text-input",
-        "z": "tab_email_report",
-        "group": "email_group_node",
-        "name": "Nhập Email Nhận",
-        "label": "Email nhận báo cáo:",
-        "order": 1,
-        "width": 0,
-        "height": 0,
-        "topic": "",
-        "topicType": "str",
-        "mode": "text",
-        "tooltip": "",
-        "delay": 300,
-        "passthru": true,
-        "sendOnDelay": true,
-        "sendOnBlur": true,
-        "sendOnEnter": true,
-        "className": "",
-        "clearable": false,
-        "sendOnClear": false,
-        "icon": "",
-        "iconPosition": "left",
-        "iconInnerPosition": "inside",
-        "x": 220,
-        "y": 120,
-        "wires": [
-            [
-                "save_email_func"
-            ]
-        ]
-    },
-    {
-        "id": "lock_switch_node",
-        "type": "ui-switch",
-        "z": "tab_email_report",
-        "name": "Công tắc Khóa",
-        "label": "Khóa ô nhập (chống nhầm)",
-        "group": "email_group_node",
-        "order": 2,
-        "width": 0,
-        "height": 0,
-        "passthru": true,
-        "decouple": false,
-        "topic": "",
-        "topicType": "str",
-        "className": "",
-        "layout": "",
-        "clickableArea": "switch",
-        "onvalue": "true",
-        "onvalueType": "bool",
-        "onicon": "",
-        "oncolor": "",
-        "offvalue": "false",
-        "offvalueType": "bool",
-        "officon": "",
-        "offcolor": "",
-        "x": 220,
-        "y": 220,
-        "wires": [
-            [
-                "lock_logic_func"
-            ]
-        ]
-    },
-    {
-        "id": "auto_email_out",
-        "type": "e-mail",
-        "z": "tab_email_report",
-        "server": "smtp.gmail.com",
-        "port": "465",
-        "authtype": "BASIC",
-        "saslformat": false,
-        "token": "oauth2Response.access_token",
-        "secure": true,
-        "tls": true,
-        "name": "Gửi Email",
-        "dname": "",
-        "x": 740,
-        "y": 340,
-        "wires": []
-    },
-    {
-        "id": "email_btn_send_now",
+        "id": "ed3233151dc21fa3",
         "type": "ui-button",
         "z": "tab_email_report",
         "group": "email_group_node",
-        "name": "Nút Gửi Báo Cáo Ngay",
-        "label": "GỬI BÁO CÁO NGAY (TEST)",
-        "order": 3,
+        "name": "Gửi ngay (TEST)",
+        "label": "Gửi báo cáo ngay",
+        "order": 0,
         "width": 0,
         "height": 0,
         "emulateClick": false,
-        "tooltip": "Gửi ngay email báo cáo tóm tắt để kiểm tra",
+        "tooltip": "",
         "color": "",
         "bgcolor": "",
         "className": "",
-        "icon": "send",
+        "icon": "",
         "iconPosition": "left",
         "payload": "manual",
         "payloadType": "str",
-        "topic": "",
-        "topicType": "str",
+        "topic": "topic",
+        "topicType": "msg",
         "buttonColor": "",
         "textColor": "",
         "iconColor": "",
@@ -1306,36 +1213,76 @@
         "enablePointerup": false,
         "pointerupPayload": "",
         "pointerupPayloadType": "str",
-        "x": 200,
-        "y": 420,
+        "x": 210,
+        "y": 500,
         "wires": [
             [
-                "pack_auto_email"
+                "b1129e64940615e3"
             ]
         ]
     },
     {
-        "id": "email_status_text",
+        "id": "b1129e64940615e3",
+        "type": "function",
+        "z": "tab_email_report",
+        "name": "Đóng gói email",
+        "func": "const emailNhan = String(flow.get(\"target_email\") || \"\").trim();\nconst isValid = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(emailNhan);\n\nif (!emailNhan || !isValid) {\n    node.status({ fill: \"red\", shape: \"ring\", text: \"Chưa có email hợp lệ\" });\n    return [null, { payload: \"Lỗi: Vui lòng nhập địa chỉ email hợp lệ!\" }];\n}\n\nconst isDaily = (msg.payload === \"daily\");\nconst stats = global.get(\"daily_stats\") || {};\n\n// Giờ Việt Nam (UTC+7)\nconst nowVn = new Date(Date.now() + 7 * 60 * 60 * 1000);\nconst pad = n => String(n).padStart(2, \"0\");\nconst dateStr = `${pad(nowVn.getUTCDate())}/${pad(nowVn.getUTCMonth() + 1)}/${nowVn.getUTCFullYear()}`;\nconst timeStr = `${pad(nowVn.getUTCHours())}:${pad(nowVn.getUTCMinutes())}:${pad(nowVn.getUTCSeconds())}`;\nconst fileDate = `${nowVn.getUTCFullYear()}-${pad(nowVn.getUTCMonth() + 1)}-${pad(nowVn.getUTCDate())}`;\n//dateStr cho báo cáo ngày nào, timeStr cho biết gửi giờ nào, fileDate cho biết Năm/tháng/ngày gửi\nconst fmt = (obj, unit) => {\n    if (!obj || !obj.count) {\n        return { latest: \"Chưa có dữ liệu\", avg: \"-\", min: \"-\", max: \"-\", count: 0 };\n    }\n    const avg = Math.round((obj.sum / obj.count) * 10) / 10;\n    return {\n        latest: `${obj.latest}${unit}`,\n        avg: `${avg}${unit}`,\n        min: `${obj.min}${unit}`,\n        max: `${obj.max}${unit}`,\n        count: obj.count\n    };\n};\n\nconst m = fmt(stats.moisture, \"%\");\nconst l = fmt(stats.light, \"\");\nconst w = fmt(stats.water, \"%\");\n\nconst htmlBody = `\n<div style=\"font-family:Arial,sans-serif;max-width:640px;margin:0 auto;\">\n  <h2 style=\"color:#0d74ce;\">Báo Cáo Tóm Tắt Hệ Thống Tưới Cây Thông Minh</h2>\n  <p><strong>Thời gian:</strong> ${dateStr} lúc ${timeStr} (UTC+7)</p>\n  <table style=\"width:100%;border-collapse:collapse;margin:12px 0;\">\n    <tr style=\"background:#f1f5f9;\">\n      <th style=\"border:1px solid #ccc;padding:8px;\">Thông số</th>\n      <th style=\"border:1px solid #ccc;padding:8px;\">Hiện tại</th>\n      <th style=\"border:1px solid #ccc;padding:8px;\">Trung bình</th>\n      <th style=\"border:1px solid #ccc;padding:8px;\">Thấp nhất</th>\n      <th style=\"border:1px solid #ccc;padding:8px;\">Cao nhất</th>\n    </tr>\n    <tr>\n      <td style=\"border:1px solid #ccc;padding:8px;\">Độ ẩm đất</td>\n      <td style=\"border:1px solid #ccc;padding:8px;\">${m.latest}</td>\n      <td style=\"border:1px solid #ccc;padding:8px;\">${m.avg}</td>\n      <td style=\"border:1px solid #ccc;padding:8px;\">${m.min}</td>\n      <td style=\"border:1px solid #ccc;padding:8px;\">${m.max}</td>\n    </tr>\n    <tr>\n      <td style=\"border:1px solid #ccc;padding:8px;\">Cường độ ánh sáng</td>\n      <td style=\"border:1px solid #ccc;padding:8px;\">${l.latest}</td>\n      <td style=\"border:1px solid #ccc;padding:8px;\">${l.avg}</td>\n      <td style=\"border:1px solid #ccc;padding:8px;\">${l.min}</td>\n      <td style=\"border:1px solid #ccc;padding:8px;\">${l.max}</td>\n    </tr>\n    <tr>\n      <td style=\"border:1px solid #ccc;padding:8px;\">Lượng nước</td>\n      <td style=\"border:1px solid #ccc;padding:8px;\">${w.latest}</td>\n      <td style=\"border:1px solid #ccc;padding:8px;\">${w.avg}</td>\n      <td style=\"border:1px solid #ccc;padding:8px;\">${w.min}</td>\n      <td style=\"border:1px solid #ccc;padding:8px;\">${w.max}</td>\n    </tr>\n  </table>\n  <p><em>File CSV tóm tắt được đính kèm trong email này.</em></p>\n</div>`;\n\nconst csvLines = [\n    \"Ngay,Thoi_gian,Thong_so,Hien_tai,Trung_binh,Thap_nhat,Cao_nhat,So_mau\",\n    `${dateStr},${timeStr},Do am dat,${m.latest},${m.avg},${m.min},${m.max},${m.count}`,\n    `${dateStr},${timeStr},Cuong do anh sang,${l.latest},${l.avg},${l.min},${l.max},${l.count}`,\n    `${dateStr},${timeStr},Luong nuoc,${w.latest},${w.avg},${w.min},${w.max},${w.count}`\n].join(\"\\r\\n\");\n\nconst mailMsg = {\n    to: emailNhan,\n    topic: `[Hệ Thống Tưới Cây] Báo cáo ngày ${dateStr}`,\n    payload: htmlBody,\n    attachments: [{\n        filename: `bao_cao_tuoi_cay_${fileDate}.csv`,\n        content: \"\\uFEFF\" + csvLines,\n        contentType: \"text/csv; charset=utf-8\"\n    }]\n};\n\n// Chỉ reset thống kê khi chạy lịch định kỳ cuối ngày\nif (isDaily) {\n    global.set(\"daily_stats\", {});\n}\n\nnode.status({ fill: \"green\", shape: \"dot\", text: `Đã gửi -> ${emailNhan}` });\nreturn [mailMsg, { payload: `Đã gửi báo cáo tới ${emailNhan} lúc ${timeStr}` }];\n",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 540,
+        "y": 440,
+        "wires": [
+            [
+                "ba435e080d811143"
+            ],
+            [
+                "827704d2a5305a6f"
+            ]
+        ]
+    },
+    {
+        "id": "ba435e080d811143",
+        "type": "e-mail",
+        "z": "tab_email_report",
+        "server": "smtp.gmail.com",
+        "port": "465",
+        "authtype": "BASIC",
+        "saslformat": true,
+        "token": "oauth2Response.access_token",
+        "secure": true,
+        "tls": true,
+        "name": "",
+        "dname": "Gửi email",
+        "x": 760,
+        "y": 320,
+        "wires": []
+    },
+    {
+        "id": "827704d2a5305a6f",
         "type": "ui-text",
         "z": "tab_email_report",
         "group": "email_group_node",
-        "order": 4,
+        "order": 0,
         "width": 0,
         "height": 0,
-        "name": "Trạng thái Email",
+        "name": "Trạng thái gửi email",
         "label": "Trạng thái gửi:",
         "format": "{{msg.payload}}",
         "layout": "row-spread",
         "style": false,
         "font": "",
-        "fontSize": "",
-        "color": "#000000",
-        "wrapText": true,
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": false,
         "className": "",
         "value": "payload",
         "valueType": "msg",
-        "x": 750,
-        "y": 420,
+        "x": 780,
+        "y": 540,
         "wires": []
     }
 ]

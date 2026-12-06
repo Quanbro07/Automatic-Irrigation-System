@@ -191,13 +191,10 @@ void loop() {
         }
 
         // YCCB 1: Đọc độ ẩm đất và gửi qua MQTT
-        int rawSoil = 0;
-        int moisturePercent = readSoilMoisturePercent(&rawSoil);
+        int moisturePercent = readSoilMoisturePercent();
         latestSoilMoisture = moisturePercent;
 
-        Serial.print("[YCCB 1] ADC tho: ");
-        Serial.print(rawSoil);
-        Serial.print(" -> Do am dat: ");
+        Serial.print("[YCCB 1] Do am dat: ");
         Serial.print(moisturePercent);
         Serial.println("%");
 
@@ -205,23 +202,18 @@ void loop() {
             char payload[8];
             snprintf(payload, sizeof(payload), "%d", moisturePercent);
             bool ok = mqttClient.publish(TOPIC_SOIL_MOISTURE, payload, true);
-            //Serial.println(ok ? "[MQTT] Da gui do am dat." : "[MQTT] Gui that bai!");
         }
 
-        // YCNC 2: Đọc cường độ ánh sáng (0..1000) và gửi qua MQTT
-        int rawLight = 0;
-        int lightIntensity = readLightIntensity(&rawLight);
+        // YCNC 2: Đọc cường độ ánh sáng và gửi qua MQTT
+        int lightIntensity = readLightIntensity();
 
-        Serial.print("[YCNC 2] ADC tho: ");
-        Serial.print(rawLight);
-        Serial.print(" -> Cuong do anh sang: ");
+        Serial.print("[YCNC 2] Cuong do anh sang: ");
         Serial.println(lightIntensity);
 
         if (mqttClient.connected()) {
             char lightPayload[8];
             snprintf(lightPayload, sizeof(lightPayload), "%d", lightIntensity);
             bool okLight = mqttClient.publish(TOPIC_LIGHT_INTENSITY, lightPayload, true);
-            //Serial.println(okLight ? "[MQTT] Da gui cuong do anh sang." : "[MQTT] Gui anh sang that bai!");
         }
     }
 }

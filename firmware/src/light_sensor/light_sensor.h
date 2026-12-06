@@ -9,6 +9,6 @@ int readLightRaw(int samples = 10);
 
 // Quy đổi ADC thô sang cường độ ánh sáng trong khoảng 0 .. 1000
 // (0 = tối hoàn toàn, 1000 = sáng tối đa)
-int readLightIntensity(int* rawOut = nullptr);
+int readLightIntensity();
 
 #endif // LIGHT_SENSOR_H
