@@ -134,8 +134,6 @@ void setup() {
     initLightSensor();
     latestSoilMoisture = readSoilMoisturePercent();
 
-  initSoilSensor();
-  initLightSensor();
 
   connectWiFi();
   mqttClient.setServer(MQTT_SERVER, MQTT_PORT);
@@ -157,12 +155,13 @@ void loop() {
     mqttClient.loop();
   }
 
+    unsigned long now = millis();
+
     // --- YCNC #1: Đọc cảm biến siêu âm & cập nhật LCD 2004 mỗi 500ms ---
     if (now - lastLcdUpdateTime >= LCD_REFRESH_INTERVAL_MS) {
         lastLcdUpdateTime = now;
         latestWaterLevel = water_level_read();
         water_lcd_render(latestWaterLevel);
-        Serial.println("Đã chạy vào if");
     }
 
     // --- YCCB #2: Cập nhật máy trạng thái bơm (Auto / Manual 5s / Chống chạy khô) mỗi 200ms ---
@@ -175,14 +174,14 @@ void loop() {
         }
     }
 
-    // YCNC 2: Đọc cường độ ánh sáng (0..1000) và gửi qua MQTT
-    int rawLight = 0;
-    int lightIntensity = readLightIntensity(&rawLight);
+    // --- Chu kỳ gửi dữ liệu cảm biến lên MQTT (mỗi 5s) ---
+    if (now - lastPublishTime >= SENSOR_PUBLISH_INTERVAL_MS) {
+        lastPublishTime = now;
 
-    Serial.print("[YCNC 2] ADC tho: ");
-    Serial.print(rawLight);
-    Serial.print(" -> Cuong do anh sang: ");
-    Serial.println(lightIntensity);
+        if (mqttClient.connected() && latestWaterLevel.valid) {
+            char waterPayload[8];
+            snprintf(waterPayload, sizeof(waterPayload), "%d", latestWaterLevel.percent);
+            mqttClient.publish(TOPIC_WATER_LEVEL, waterPayload);
 
             Serial.printf("[MQTT] Publish %s = %s%% (D=%.1fcm, H=%.1fcm)\n",
                           TOPIC_WATER_LEVEL,
@@ -217,5 +216,4 @@ void loop() {
             bool okLight = mqttClient.publish(TOPIC_LIGHT_INTENSITY, lightPayload, true);
         }
     }
-  }
 }
