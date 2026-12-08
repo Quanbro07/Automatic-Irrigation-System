@@ -14,6 +14,7 @@ PubSubClient mqttClient(espClient);
 
 unsigned long lastPublishTime = 0;
 unsigned long lastReconnectAttempt = 0;
+unsigned long lastWifiAttempt = 0;
 
 // --- YCNC #1: Biến trạng thái cập nhật LCD & mực nước (Trần Ngọc Quân) ---
 unsigned long lastLcdUpdateTime = 0;
@@ -73,25 +74,37 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
 }
 
 void connectWiFi() {
-  if (WiFi.status() == WL_CONNECTED) return;
+    if (WiFi.status() == WL_CONNECTED) return;
 
-  Serial.print("[WiFi] Dang ket noi toi ");
-  Serial.println(WIFI_SSID);
+    Serial.print("[WiFi] Dang ket noi toi ");
+    Serial.println(WIFI_SSID);
 
-  WiFi.mode(WIFI_STA);
-  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+    // Xóa trạng thái Wi-Fi cũ để tránh kẹt khi kết nối lại
+    WiFi.mode(WIFI_STA);
+    WiFi.disconnect(true);
+    delay(200);
 
-  unsigned long startAttempt = millis();
-  while (WiFi.status() != WL_CONNECTED && millis() - startAttempt < 15000) {
-    delay(500);
-    Serial.print(".");
-  }
+    // Chống ngủ modem & giảm công suất phát nhẹ (15dBm) để tránh sụt áp USB lúc bắt tay Wi-Fi
+    WiFi.setSleep(false);
+    WiFi.setAutoReconnect(true);
+    WiFi.setTxPower(WIFI_POWER_15dBm);
 
-  if (WiFi.status() == WL_CONNECTED) {
-    Serial.println("\n[WiFi] Da ket noi! IP: " + WiFi.localIP().toString());
-  } else {
-    Serial.println("\n[WiFi] Ket noi that bai, se thu lai sau.");
-  }
+    WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+
+    unsigned long startAttempt = millis();
+    while (WiFi.status() != WL_CONNECTED && millis() - startAttempt < 15000) {
+        delay(500);
+        Serial.print(".");
+    }
+
+    if (WiFi.status() == WL_CONNECTED) {
+        Serial.println("\n[WiFi] Da ket noi! IP: " + WiFi.localIP().toString()
+                       + " | RSSI: " + String(WiFi.RSSI()) + " dBm");
+    } else {
+        Serial.print("\n[WiFi] Ket noi that bai (status=");
+        Serial.print(WiFi.status());
+        Serial.println("), se thu lai sau 10s.");
+    }
 }
 
 bool reconnectMQTT() {
@@ -141,9 +154,13 @@ void setup() {
 }
 
 void loop() {
-  if (WiFi.status() != WL_CONNECTED) {
-    connectWiFi();
-  }
+    if (WiFi.status() != WL_CONNECTED) {
+        unsigned long nowWifi = millis();
+        if (nowWifi - lastWifiAttempt >= 10000) {
+            lastWifiAttempt = nowWifi;
+            connectWiFi();
+        }
+    }
 
   if (WiFi.status() == WL_CONNECTED && !mqttClient.connected()) {
     unsigned long now = millis();
